@@ -55,6 +55,12 @@ This file records verified checkpoints for every completed phase so you can revi
 
 ---
 
+## Checkpoint 4 — Phase 9: Automated Testing & Security Checks (Completed)
+- Added `pytest.ini` and 4 test modules (`tests/test_url_extractor.py`, `tests/test_risk_and_model.py`, `tests/test_database.py`, `tests/test_flask_security.py`).
+- Covered all required URL edge cases (normal, long, IP address, `@`, multiple subdomains, malformed, oversized, empty, dangerous schemes), risk scoring, model loading/predictions, SQLite CRUD/SQLi safety, and Flask XSS/error-disclosure checks.
+- Verified with `pytest -v`: **31 passed in 15.21s**.
+
+---
+
 ## Remaining Phases
-- **Phase 9:** Automated `pytest` suite & security checks
 - **Phase 10:** Complete `README.md`, WSGI deployment config, and GitHub preparation
