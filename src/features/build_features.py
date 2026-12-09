@@ -21,8 +21,9 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.features.url_extractor import (  # noqa: E402
+    ALL_EXTRACTED_NAMES,
     FEATURE_DESCRIPTIONS,
-    FEATURE_NAMES,
+    MODEL_FEATURE_NAMES,
     extract_features_batch,
 )
 
@@ -47,8 +48,8 @@ def build_feature_dataset(
     df = pd.read_csv(cleaned_csv)
 
     t0 = time.perf_counter()
-    print(f"Extracting {len(FEATURE_NAMES)} URL-only features for {len(df):,} URLs...")
-    X = extract_features_batch(df["URL"].tolist())
+    print(f"Extracting {len(ALL_EXTRACTED_NAMES)} URL-only features ({len(MODEL_FEATURE_NAMES)} de-biased ML features) for {len(df):,} URLs...")
+    X = extract_features_batch(df["URL"].tolist(), columns=ALL_EXTRACTED_NAMES)
     elapsed_sec = round(time.perf_counter() - t0, 2)
 
     # Sanity checks: no NaNs or infinite values
@@ -64,11 +65,12 @@ def build_feature_dataset(
     out_df.to_csv(output_csv, index=False)
     print(f"Saved feature dataset ({out_df.shape[0]:,} rows x {out_df.shape[1]} cols) to: {output_csv}")
 
-    mean_by_label = out_df.groupby("label")[list(FEATURE_NAMES)].mean().round(4).to_dict(orient="index")
+    mean_by_label = out_df.groupby("label")[list(MODEL_FEATURE_NAMES)].mean().round(4).to_dict(orient="index")
     summary = {
         "rows": int(len(out_df)),
-        "feature_count": len(FEATURE_NAMES),
-        "feature_names": list(FEATURE_NAMES),
+        "feature_count": len(MODEL_FEATURE_NAMES),
+        "feature_names": list(MODEL_FEATURE_NAMES),
+        "descriptive_feature_count": len(ALL_EXTRACTED_NAMES),
         "feature_descriptions": FEATURE_DESCRIPTIONS,
         "extraction_seconds": elapsed_sec,
         "nan_count": nan_count,

@@ -28,7 +28,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.features.url_extractor import FEATURE_DESCRIPTIONS, FEATURE_NAMES  # noqa: E402
+from src.features.url_extractor import FEATURE_DESCRIPTIONS, MODEL_FEATURE_NAMES  # noqa: E402
 from src.models.explainer import PhishGuardExplainer  # noqa: E402
 from src.models.train import domain_grouped_split  # noqa: E402
 
@@ -62,7 +62,7 @@ def plot_model_comparison(phase4_report: dict, figures_dir: Path) -> str:
     sns.set_theme(style="darkgrid")
     fig, ax = plt.subplots(figsize=(12, 6))
     sns.barplot(data=melted, x="Model", y="Score", hue="Metric", ax=ax)
-    ax.set_ylim(0.95, 1.002)
+    ax.set_ylim(0.80, 1.01)
     ax.set_title("Phase 5: Model Performance Comparison on Unseen-Domain Test Set", fontsize=13, fontweight="bold")
     ax.set_ylabel("Score")
     ax.set_xlabel("")
@@ -155,7 +155,7 @@ def compute_global_shap_summary(
         n=min(half, int((test_df["label"] == 1).sum())), random_state=42
     )
     sample_df = pd.concat([phish_sample, legit_sample], axis=0).reset_index(drop=True)
-    X_sample = sample_df[list(FEATURE_NAMES)]
+    X_sample = sample_df[explainer.feature_names]
 
     try:
         shap_vals = explainer.tree_explainer.shap_values(X_sample)
@@ -167,7 +167,7 @@ def compute_global_shap_summary(
 
         mean_abs = np.mean(np.abs(arr), axis=0)
         ranked = sorted(
-            zip(FEATURE_NAMES, mean_abs),
+            zip(explainer.feature_names, mean_abs),
             key=lambda item: float(item[1]),
             reverse=True,
         )
@@ -250,7 +250,8 @@ def run_phase5(
                 "A phishing URL predicted as Legitimate. Carries high security risk (potential credential theft)."
             ),
             "recall_precision_tradeoff": (
-                "PhishGuard prioritizes high Phishing Recall (99.14% on test) while maintaining high precision (99.86%), "
+                f"PhishGuard prioritizes high Phishing Recall ({selected_entry['test_metrics']['phishing_recall']:.2%} on test) "
+                f"while maintaining high precision ({selected_entry['test_metrics']['phishing_precision']:.2%}), "
                 "using transparent risk levels and feature explanations so users can inspect borderline alerts."
             ),
         },

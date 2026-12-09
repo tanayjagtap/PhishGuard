@@ -1,13 +1,18 @@
-"""Phase 3: Offline URL Validation, Normalization, and Feature Extraction.
+"""Phase 3 (De-biased): Offline URL Validation, Normalization, and Feature Extraction.
 
 Security & ML Design Principles:
 - 100% offline execution: uses Python's urllib.parse, ipaddress, re, and
   tldextract with suffix_list_urls=() and cache_dir=None (bundled PSL snapshot,
   zero HTTP requests, zero DNS lookups).
-- Deterministic feature schema: FEATURE_NAMES defines the exact feature order
-  used during both model training (Phase 4) and live prediction (Phase 6).
-- Safe handling of malformed or adversarial URLs: rejects non-HTTP(S) schemes,
-  oversized inputs, control characters, and malformed host/port syntax cleanly.
+- Collection-bias mitigation: PhiUSIIL's legitimate training examples are
+  predominantly 'https://www.<domain>' root homepages (100% start with
+  'https://www.' and 0% have paths). Feeding raw 'path_length' or raw
+  'www.'-inflated subdomain/dot counts causes ML models to falsely flag
+  legitimate URLs without 'www.' (e.g. https://amazon.in) or with normal paths
+  (e.g. https://github.com/user/repo).
+- Solution: extract both full descriptive features (FEATURE_NAMES) for UI
+  inspection AND de-biased canonical ML features (MODEL_FEATURE_NAMES) for
+  training and inference parity.
 """
 
 from __future__ import annotations
@@ -87,7 +92,7 @@ _SUSPICIOUS_ENCODINGS_RE = re.compile(r"%(?:00|25|2e|2f|40|5c)", re.IGNORECASE)
 _CONTROL_CHAR_RE = re.compile(r"[\x00-\x1f\x7f]")
 _DOMAIN_LABEL_RE = re.compile(r"^[a-zA-Z0-9-]{1,63}$")
 
-# Exact ordered list of model input features.
+# Descriptive URL features (all 24 offline metrics for inspection and reporting).
 FEATURE_NAMES: tuple[str, ...] = (
     "url_length",
     "domain_length",
@@ -115,12 +120,41 @@ FEATURE_NAMES: tuple[str, ...] = (
     "has_punycode",
 )
 
+# De-biased ML features used for model training and live prediction.
+# Strips trivial 'www.' bias and replaces homepage-only path/digit artifacts
+# with genuine phishing-risk structural signals.
+MODEL_FEATURE_NAMES: tuple[str, ...] = (
+    "is_https",
+    "excess_subdomains",
+    "has_many_subdomains",
+    "num_hyphens",
+    "num_underscores",
+    "domain_digits",
+    "has_high_digit_count",
+    "has_high_digit_ratio",
+    "domain_digit_ratio",
+    "has_high_special_char_ratio",
+    "is_long_url",
+    "has_ip_address",
+    "has_at_symbol",
+    "has_suspicious_encoding",
+    "has_unusual_port",
+    "is_url_shortener",
+    "has_punycode",
+    "suspicious_word_count",
+    "has_suspicious_words",
+)
+
+ALL_EXTRACTED_NAMES: tuple[str, ...] = FEATURE_NAMES + tuple(
+    name for name in MODEL_FEATURE_NAMES if name not in FEATURE_NAMES
+)
+
 FEATURE_DESCRIPTIONS: dict[str, str] = {
     "url_length": "Total character length of the normalized URL string.",
     "domain_length": "Character length of the hostname (excluding port and credentials).",
     "num_dots": "Total count of '.' characters in the URL.",
     "num_subdomains": "Count of subdomain labels before the registered domain (via tldextract).",
-    "num_hyphens": "Total count of '-' characters in the URL.",
+    "num_hyphens": "Total count of '-' characters in the URL (excluding trivial leading 'www.').",
     "num_underscores": "Total count of '_' characters in the URL.",
     "num_special_chars": "Total count of non-alphanumeric characters in the URL.",
     "num_digits": "Total count of numeric digit characters (0-9) in the URL.",
@@ -128,7 +162,7 @@ FEATURE_DESCRIPTIONS: dict[str, str] = {
     "has_at_symbol": "1 if '@' appears in the URL (credential/host-masking technique), else 0.",
     "has_suspicious_encoding": "1 if URL uses obfuscated percent-encoding (e.g., %40, %2e, %25, %00, >=3 encoded bytes, or encoding in hostname), else 0.",
     "has_unusual_port": "1 if an explicit port other than 80 or 443 is present, else 0.",
-    "is_url_shortener": "1 if registered domain matches a known URL shortening service, else 0.",
+    "is_url_shortener": "1 if registered domain matches a known URL shortener service, else 0.",
     "is_https": "1 if scheme is 'https', else 0 (treated as a weak signal, not proof of safety).",
     "num_path_segments": "Count of non-empty '/' segments in the URL path.",
     "query_param_count": "Number of key-value parameters parsed from the query string.",
@@ -138,8 +172,15 @@ FEATURE_DESCRIPTIONS: dict[str, str] = {
     "special_char_ratio": "Ratio of non-alphanumeric characters to total URL length.",
     "path_length": "Character length of the URL path component.",
     "query_length": "Character length of the URL query string component.",
-    "domain_digit_ratio": "Ratio of numeric digits inside the hostname to domain_length.",
+    "domain_digit_ratio": "Ratio of numeric digits inside the canonical hostname to canonical domain length.",
     "has_punycode": "1 if hostname contains 'xn--' (IDN homograph encoding indicator), else 0.",
+    "excess_subdomains": "Number of non-'www' subdomains minus 1 (floored at 0) so standard 1-subdomain hosts like docs.* or en.* are not penalized.",
+    "has_many_subdomains": "1 if 2 or more non-'www' subdomains exist (e.g. login.verify.brand.evil.com), else 0.",
+    "domain_digits": "Total numeric digits inside the hostname (e.g., paypal-8492.com).",
+    "has_high_digit_count": "1 if URL contains 4 or more digits (ignoring normal /v2/ or /3/ path segments), else 0.",
+    "has_high_digit_ratio": "1 if digit_ratio >= 0.08, else 0.",
+    "has_high_special_char_ratio": "1 if special_char_ratio >= 0.25 (after ignoring trivial 'www.'), else 0.",
+    "is_long_url": "1 if canonical URL length exceeds 75 characters, else 0.",
 }
 
 
@@ -168,7 +209,6 @@ def _is_ip_hostname(host: str) -> bool:
         return True
     except ValueError:
         pass
-    # Also detect decimal-encoded IPv4 hosts like http://3232235777/
     if candidate.isdigit():
         try:
             val = int(candidate)
@@ -184,10 +224,8 @@ def _extract_host_and_port(netloc: str) -> tuple[str, int | None, bool]:
     if not netloc:
         return "", None, False
 
-    # Strip userinfo (user:pass@host) if present
     host_port = netloc.rsplit("@", 1)[-1]
 
-    # IPv6 literal in brackets
     if host_port.startswith("["):
         closing = host_port.find("]")
         if closing == -1:
@@ -225,12 +263,7 @@ def validate_and_normalize_url(
     raw_url: object,
     max_length: int = MAX_URL_LENGTH_DEFAULT,
 ) -> URLValidationResult:
-    """Validate untrusted URL input and return a normalized HTTP(S) URL.
-
-    Rejects empty input, non-strings, oversized URLs, control characters,
-    internal whitespace, dangerous schemes (e.g., javascript:, file:, data:),
-    and malformed host/port combinations.
-    """
+    """Validate untrusted URL input and return a normalized HTTP(S) URL."""
     if not isinstance(raw_url, str):
         return URLValidationResult(False, "", "URL must be a text string.")
 
@@ -252,12 +285,9 @@ def validate_and_normalize_url(
             "URL contains invalid whitespace or control characters.",
         )
 
-    # Prepend http:// only if the user omitted a scheme (e.g., "example.com/login").
-    # Do not overwrite explicit non-HTTP schemes like javascript: or ftp:.
     if "://" in cleaned:
         candidate = cleaned
     elif ":" in cleaned.split("/", 1)[0] and not cleaned.split("/", 1)[0].split(":", 1)[1].isdigit():
-        # Looks like a scheme without '://', such as 'javascript:alert(1)' or 'data:text/html,...'
         candidate = cleaned
     else:
         candidate = f"http://{cleaned}"
@@ -280,15 +310,12 @@ def validate_and_normalize_url(
         return URLValidationResult(False, "", "URL must contain a valid hostname or IP address.")
 
     if not _is_ip_hostname(host):
-        # Basic domain sanity check: at least one dot (or localhost) and valid labels
         if "." not in host and host != "localhost":
             return URLValidationResult(False, "", "Hostname must include a valid domain suffix.")
         labels = host.split(".")
         if any(not label or not _DOMAIN_LABEL_RE.match(label) for label in labels):
             return URLValidationResult(False, "", "Hostname contains invalid characters or empty labels.")
 
-    # Normalize scheme and netloc to lowercase while preserving path/query casing.
-    # Strip redundant bare root slash ('/') so 'https://example.com/' matches 'https://example.com'.
     normalized_path = "" if parsed.path == "/" else parsed.path
     normalized = f"{scheme}://{parsed.netloc.lower()}{normalized_path}"
     if parsed.query:
@@ -300,12 +327,7 @@ def validate_and_normalize_url(
 
 
 def extract_url_features(url: str, validate: bool = False) -> dict[str, float | int]:
-    """Extract the deterministic URL-only feature dictionary for a single URL.
-
-    When validate=True, runs validate_and_normalize_url first and raises ValueError
-    if invalid. During bulk dataset extraction (validate=False), parses safely
-    with fallbacks so clean dataset pipelines never crash on edge-case URLs.
-    """
+    """Extract descriptive and de-biased offline URL features for a single URL."""
     target_url = url.strip() if isinstance(url, str) else ""
     if validate:
         validation = validate_and_normalize_url(target_url)
@@ -327,25 +349,43 @@ def extract_url_features(url: str, validate: bool = False) -> dict[str, float | 
         host = netloc.rsplit("@", 1)[-1].split(":", 1)[0].lower()
         port = None
 
+    # Canonicalize host and URL without trivial leading 'www.' so 'amazon.in' and 'www.amazon.in' match
+    canonical_host = host[4:] if host.startswith("www.") else host
+    canonical_url = target_url.replace("://www.", "://", 1)
+
     url_length = len(target_url)
     domain_length = len(host)
+    canonical_url_len = len(canonical_url)
+    canonical_domain_len = len(canonical_host)
 
-    has_ip = 1 if _is_ip_hostname(host) else 0
+    has_ip = 1 if _is_ip_hostname(canonical_host) else 0
 
-    if has_ip or not host:
+    if has_ip or not canonical_host:
         num_subdomains = 0
+        canonical_subdomains = 0
         registered_domain = ""
     else:
-        ext = _OFFLINE_TLD_EXTRACTOR(host)
-        subdomain_str = ext.subdomain.strip(".")
-        num_subdomains = len([part for part in subdomain_str.split(".") if part]) if subdomain_str else 0
-        registered_domain = f"{ext.domain}.{ext.suffix}".lower() if ext.domain and ext.suffix else host
+        ext_raw = _OFFLINE_TLD_EXTRACTOR(host)
+        sub_raw = ext_raw.subdomain.strip(".")
+        num_subdomains = len([part for part in sub_raw.split(".") if part]) if sub_raw else 0
+
+        ext_clean = _OFFLINE_TLD_EXTRACTOR(canonical_host)
+        sub_clean = ext_clean.subdomain.strip(".")
+        canonical_subdomains = len([part for part in sub_clean.split(".") if part]) if sub_clean else 0
+        registered_domain = (
+            f"{ext_clean.domain}.{ext_clean.suffix}".lower()
+            if ext_clean.domain and ext_clean.suffix
+            else canonical_host
+        )
 
     num_dots = target_url.count(".")
-    num_hyphens = target_url.count("-")
-    num_underscores = target_url.count("_")
+    num_hyphens = canonical_url.count("-")
+    num_underscores = canonical_url.count("_")
     num_digits = sum(1 for ch in target_url if ch.isdigit())
     num_special_chars = sum(1 for ch in target_url if not ch.isalnum())
+
+    canonical_digits = sum(1 for ch in canonical_url if ch.isdigit())
+    canonical_special = sum(1 for ch in canonical_url if not ch.isalnum())
 
     has_at_symbol = 1 if "@" in target_url else 0
 
@@ -371,14 +411,25 @@ def extract_url_features(url: str, validate: bool = False) -> dict[str, float | 
     digit_ratio = round(num_digits / url_length, 6) if url_length > 0 else 0.0
     special_char_ratio = round(num_special_chars / url_length, 6) if url_length > 0 else 0.0
 
+    canonical_digit_ratio = canonical_digits / canonical_url_len if canonical_url_len > 0 else 0.0
+    canonical_special_ratio = canonical_special / canonical_url_len if canonical_url_len > 0 else 0.0
+
     path_length = len(parsed.path)
     query_length = len(parsed.query)
 
-    domain_digits = sum(1 for ch in host if ch.isdigit())
-    domain_digit_ratio = round(domain_digits / domain_length, 6) if domain_length > 0 else 0.0
-    has_punycode = 1 if "xn--" in host else 0
+    domain_digits = sum(1 for ch in canonical_host if ch.isdigit())
+    domain_digit_ratio = round(domain_digits / canonical_domain_len, 6) if canonical_domain_len > 0 else 0.0
+    has_punycode = 1 if "xn--" in canonical_host else 0
 
-    features: dict[str, float | int] = {
+    # De-biased ML signals
+    excess_subdomains = max(0, canonical_subdomains - 1)
+    has_many_subdomains = 1 if canonical_subdomains >= 2 else 0
+    has_high_digit_count = 1 if canonical_digits >= 4 else 0
+    has_high_digit_ratio = 1 if canonical_digit_ratio >= 0.08 else 0
+    has_high_special_char_ratio = 1 if canonical_special_ratio >= 0.25 else 0
+    is_long_url = 1 if canonical_url_len > 75 else 0
+
+    return {
         "url_length": url_length,
         "domain_length": domain_length,
         "num_dots": num_dots,
@@ -403,11 +454,21 @@ def extract_url_features(url: str, validate: bool = False) -> dict[str, float | 
         "query_length": query_length,
         "domain_digit_ratio": domain_digit_ratio,
         "has_punycode": has_punycode,
+        "excess_subdomains": excess_subdomains,
+        "has_many_subdomains": has_many_subdomains,
+        "domain_digits": domain_digits,
+        "has_high_digit_count": has_high_digit_count,
+        "has_high_digit_ratio": has_high_digit_ratio,
+        "has_high_special_char_ratio": has_high_special_char_ratio,
+        "is_long_url": is_long_url,
     }
-    return features
 
 
-def extract_features_batch(urls: Iterable[str]) -> pd.DataFrame:
-    """Extract a DataFrame of features in exact FEATURE_NAMES column order."""
+def extract_features_batch(
+    urls: Iterable[str],
+    columns: Iterable[str] = ALL_EXTRACTED_NAMES,
+) -> pd.DataFrame:
+    """Extract a DataFrame of features in the requested column order."""
+    cols = list(columns)
     rows = [extract_url_features(url, validate=False) for url in urls]
-    return pd.DataFrame(rows, columns=list(FEATURE_NAMES))
+    return pd.DataFrame(rows, columns=cols)

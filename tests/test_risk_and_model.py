@@ -46,13 +46,23 @@ def test_model_loading_and_predictions():
     assert MODEL_PATH.is_file(), f"Trained model missing at {MODEL_PATH}"
     predictor = PhishGuardPredictor(model_path=MODEL_PATH)
 
-    legit_res = predictor.predict_url("https://www.wikipedia.org")
-    assert legit_res["prediction"] in {"Legitimate", "Phishing"}
-    assert 0 <= legit_res["risk_score"] <= 100
-    assert legit_res["risk_level"] in {"Low", "Medium", "High", "Critical"}
-    assert 0.0 <= legit_res["model_confidence"] <= 1.0
-    assert legit_res["explanation_summary"]
-    assert len(legit_res["extracted_features"]) == 24
+    legit_urls = [
+        "https://www.wikipedia.org",
+        "https://amazon.in",
+        "https://www.amazon.in",
+        "https://github.com/tanayjagtap/PhishGuard",
+        "https://en.wikipedia.org/wiki/Phishing",
+        "https://docs.python.org/3/library/urllib.parse.html",
+        "https://www.google.com/search?q=python",
+    ]
+    for url in legit_urls:
+        legit_res = predictor.predict_url(url)
+        assert legit_res["prediction"] == "Legitimate", f"Unexpectedly flagged {url}: {legit_res}"
+        assert 0 <= legit_res["risk_score"] <= 100
+        assert legit_res["risk_level"] in {"Low", "Medium", "High", "Critical"}
+        assert 0.0 <= legit_res["model_confidence"] <= 1.0
+        assert legit_res["explanation_summary"]
+        assert len(legit_res["extracted_features"]) == 24
 
     suspicious_res = predictor.predict_url("http://192.168.1.10:8080/login?verify=1")
     assert suspicious_res["prediction"] == "Phishing"

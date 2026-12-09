@@ -69,5 +69,9 @@ This file records verified checkpoints for every completed phase so you can revi
 
 ---
 
-## All 10 Phases Complete!
-Use `git log --oneline --decorate` to view or backtrack to any milestone (`checkpoint-phase-6`, `checkpoint-phase-7`, `checkpoint-phase-8`, `checkpoint-phase-9`, `checkpoint-phase-10`).
+## Checkpoint 6 — De-Biased Feature Engineering & Reliability Fix (Completed)
+- Diagnosed PhiUSIIL collection bias empirically (`100.0%` of legitimate training URLs started with `https://www.` and `0.0%` had a path), which caused real-world false positives on bare domains (`https://amazon.in`) and legitimate deep links (`https://github.com/tanayjagtap/PhishGuard`).
+- Upgraded `src/features/url_extractor.py` with `www.` canonicalization and `MODEL_FEATURE_NAMES` (19 de-biased ML features while keeping all 24 descriptive `FEATURE_NAMES` for inspection).
+- Retrained all 5 models (`src/models/train.py`) and regenerated evaluation reports/charts (`src/models/evaluate.py`).
+- Selected **Random Forest** (`Accuracy=0.9398`, `Phishing Precision=0.9701`, `Phishing Recall=0.8862`, `F1=0.9263`, `ROC-AUC=0.9547`, `PR-AUC=0.9521`) — generalizing cleanly to real-world URLs without any hardcoded allowlists.
+- Verified with `pytest -v`: **32 passed in 16.18s**.

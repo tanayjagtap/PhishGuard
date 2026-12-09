@@ -20,6 +20,7 @@ import pandas as pd
 from src.features.url_extractor import (
     FEATURE_NAMES,
     MAX_URL_LENGTH_DEFAULT,
+    MODEL_FEATURE_NAMES,
     extract_url_features,
     validate_and_normalize_url,
 )
@@ -56,7 +57,7 @@ class PhishGuardPredictor:
         artifact = joblib.load(self.model_path)
         self.pipeline = artifact["pipeline"]
         self.model_name: str = artifact.get("model_name", "Unknown Model")
-        self.feature_names: list[str] = list(artifact.get("feature_names", FEATURE_NAMES))
+        self.feature_names: list[str] = list(artifact.get("feature_names", MODEL_FEATURE_NAMES))
 
         classes = list(self.pipeline.classes_)
         self.phishing_idx = classes.index(PHISHING_LABEL)
@@ -114,6 +115,6 @@ class PhishGuardPredictor:
             "explanation_summary": explanation["summary"],
             "top_contributors": explanation["top_contributors"],
             "shap_used": explanation["shap_used"],
-            "extracted_features": features,
+            "extracted_features": {name: features[name] for name in FEATURE_NAMES},
             "model_name": self.model_name,
         }

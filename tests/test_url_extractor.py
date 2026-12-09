@@ -4,6 +4,7 @@ import pytest
 
 from src.features.url_extractor import (
     FEATURE_NAMES,
+    MODEL_FEATURE_NAMES,
     extract_url_features,
     validate_and_normalize_url,
 )
@@ -15,11 +16,19 @@ def test_legitimate_normal_url_and_trailing_slash_normalization():
     assert res.normalized_url == "https://www.google.com"
 
     feats = extract_url_features("https://www.wikipedia.org", validate=True)
-    assert list(feats.keys()) == list(FEATURE_NAMES)
-    assert len(feats) == 24
+    assert set(FEATURE_NAMES).issubset(feats.keys())
+    assert set(MODEL_FEATURE_NAMES).issubset(feats.keys())
     assert feats["is_https"] == 1
     assert feats["has_ip_address"] == 0
     assert feats["has_at_symbol"] == 0
+    assert feats["excess_subdomains"] == 0
+
+
+def test_www_canonicalization_parity():
+    f_bare = extract_url_features("https://amazon.in", validate=True)
+    f_www = extract_url_features("https://www.amazon.in", validate=True)
+    for name in MODEL_FEATURE_NAMES:
+        assert f_bare[name] == f_www[name]
 
 
 def test_suspicious_long_url():

@@ -1,5 +1,7 @@
 # PhishGuard — Intelligent Phishing Detection & Risk Analysis System
 
+**Live Demo:** https://phishguard-lje1.onrender.com
+
 PhishGuard is a modular, security-focused machine learning web application that analyzes submitted URLs **100% offline** to predict whether they are **Legitimate** or **Phishing**, calculate a transparent **0–100 Risk Score**, explain suspicious URL characteristics with **SHAP**, and persist scan history in **SQLite**.
 
 > **Important Disclaimer:** All predictions are statistical machine learning estimates derived strictly from URL structure—never a guarantee of safety or danger. PhishGuard v1 never opens or fetches untrusted websites.
@@ -61,7 +63,7 @@ phishguard/
 │   ├── raw/                     # PhiUSIIL CSV (git-ignored)
 │   └── processed/               # Cleaned URLs & 24-feature matrix (git-ignored)
 ├── models/
-│   └── phishguard_pipeline.joblib  # Selected Random Forest pipeline (2.22 MB)
+│   └── phishguard_pipeline.joblib  # Selected de-biased Random Forest pipeline (8.0 MB)
 ├── notebooks/
 │   └── 01_eda_and_preprocessing.ipynb
 ├── reports/
@@ -86,15 +88,15 @@ phishguard/
 
 ## Model Evaluation Results (Unseen-Domain Test Set: `47,074` URLs)
 
-All metrics treat **Phishing (`label = 0`)** as the positive threat class:
+Models are trained on **19 de-biased URL features** (canonicalizing trivial `www.` prefixes and removing homepage-path collection shortcuts) and evaluated treating **Phishing (`label = 0`)** as the positive threat class:
 
 | Model | Accuracy | Phishing Precision | Phishing Recall | Phishing F1 | ROC-AUC | PR-AUC |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Random Forest (Selected)** | **0.9958** | **0.9986** | **0.9914** | **0.9950** | **0.9976** | **0.9982** |
-| XGBoost | 0.9958 | 0.9985 | 0.9916 | 0.9951 | 0.9976 | 0.9981 |
-| Decision Tree | 0.9955 | 0.9984 | 0.9911 | 0.9947 | 0.9966 | 0.9973 |
-| Logistic Regression | 0.9938 | 0.9990 | 0.9864 | 0.9927 | 0.9954 | 0.9968 |
-| Support Vector Machine (`LinearSVC` + Calibration) | 0.9936 | 0.9995 | 0.9856 | 0.9925 | 0.9953 | 0.9967 |
+| **Random Forest (Selected)** | **0.9398** | **0.9701** | **0.8862** | **0.9263** | **0.9547** | **0.9521** |
+| Decision Tree | 0.9394 | 0.9699 | 0.8855 | 0.9258 | 0.9543 | 0.9510 |
+| XGBoost | 0.9393 | 0.9705 | 0.8846 | 0.9256 | 0.9546 | 0.9520 |
+| Logistic Regression | 0.9343 | 0.9691 | 0.8740 | 0.9191 | 0.9514 | 0.9492 |
+| Support Vector Machine (`LinearSVC` + Calibration) | 0.9337 | 0.9700 | 0.8719 | 0.9183 | 0.9512 | 0.9490 |
 
 ### Transparent Risk Score (`0–100`) Formula
 $$\text{Risk Score} = \min\bigl(100,\; \text{round}(\text{ML Phishing Score} \times 75 + \min(25, \text{Signal Bonus}))\bigr)$$

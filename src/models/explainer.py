@@ -15,7 +15,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from src.features.url_extractor import FEATURE_DESCRIPTIONS, FEATURE_NAMES
+from src.features.url_extractor import FEATURE_DESCRIPTIONS, MODEL_FEATURE_NAMES
 
 try:
     import shap
@@ -30,7 +30,7 @@ PHISHING_LABEL = 0
 class PhishGuardExplainer:
     """Generates transparent explanations and SHAP attributions for URL predictions."""
 
-    def __init__(self, pipeline: Any, feature_names: list[str] | tuple[str, ...] = FEATURE_NAMES):
+    def __init__(self, pipeline: Any, feature_names: list[str] | tuple[str, ...] = MODEL_FEATURE_NAMES):
         self.pipeline = pipeline
         self.feature_names = list(feature_names)
         self.classifier = (
