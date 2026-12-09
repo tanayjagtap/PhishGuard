@@ -39,8 +39,15 @@ This file records verified checkpoints for every completed phase so you can revi
 
 ---
 
+## Checkpoint 2 — Phase 7: SQLite Database & Scan History (Completed)
+- Created `src/database/schema.sql` (`scan_history` table with `id`, `submitted_url`, `predicted_label`, `prediction_probability`, `risk_score`, `risk_level`, `scan_timestamp` + indexes).
+- Created `src/database/db.py` (`ScanHistoryRepository` with parameterized SQL queries, wildcard-escaped search, label/risk filters, dashboard aggregates, and delete/clear operations).
+- Updated `src/web/app.py` to persist every scan to SQLite and expose `/api/history`, `/api/stats`, `DELETE /api/history/<id>`, and `DELETE /api/history`.
+- Verified persistence, SQLi-safe search, filtering, stats, and deletion via temporary SQLite DB and Flask `test_client()`.
+
+---
+
 ## Remaining Phases
-- **Phase 7:** SQLite database and scan history
 - **Phase 8:** Full dark cybersecurity UI, Dashboard, History, Model Performance, and About pages
 - **Phase 9:** Automated `pytest` suite & security checks
 - **Phase 10:** Complete `README.md`, WSGI deployment config, and GitHub preparation
