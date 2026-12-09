@@ -1,65 +1,177 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Scan Result — PhishGuard</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-dark text-light">
-  <main class="container py-5" style="max-width: 860px;">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-      <h1 class="h3 fw-bold mb-0">PhishGuard Scan Report</h1>
-      <a href="{{ url_for('index') }}" class="btn btn-outline-info">Scan Another URL</a>
+{% extends "base.html" %}
+{% block title %}Scan Result — PhishGuard{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">URL Risk &amp; Threat Analysis Report</h1>
+    <p class="pg-muted small mb-0">
+      Scan #{{ result.scan_id }} &bull; {{ result.scan_timestamp }} &bull; Model: {{ result.model_name }}
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('history') }}" class="btn btn-outline-secondary btn-sm px-3">Scan History</a>
+    <a href="{{ url_for('index') }}" class="btn pg-btn-primary btn-sm px-3">Scan Another URL</a>
+  </div>
+</div>
+
+<div class="pg-card p-4 mb-4">
+  <div class="small pg-muted mb-1">Analyzed Normalized URL</div>
+  <div class="font-monospace text-break p-2 rounded bg-dark border border-secondary border-opacity-50 mb-4">
+    {{ result.normalized_url }}
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="pg-card-alt p-3 h-100">
+        <div class="small pg-muted mb-1">Prediction</div>
+        <div class="fs-3 fw-bold {{ 'text-danger' if result.prediction == 'Phishing' else 'text-success' }}">
+          {{ result.prediction }}
+        </div>
+        <div class="small pg-muted">Offline URL classification</div>
+      </div>
     </div>
 
-    <div class="card bg-black border-secondary p-4 mb-4">
-      <p class="text-secondary small mb-1">Submitted URL</p>
-      <p class="font-monospace text-break mb-3">{{ result.normalized_url }}</p>
-
-      <div class="row g-3">
-        <div class="col-md-4">
-          <div class="p-3 border border-secondary rounded">
-            <div class="small text-secondary">Prediction</div>
-            <div class="fs-4 fw-bold {{ 'text-danger' if result.prediction == 'Phishing' else 'text-success' }}">
-              {{ result.prediction }}
-            </div>
-          </div>
+    <div class="col-md-4">
+      <div class="pg-card-alt p-3 h-100">
+        <div class="small pg-muted mb-1">Risk Score &amp; Level</div>
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <span class="fs-3 fw-bold">{{ result.risk_score }}/100</span>
+          <span class="badge rounded-pill badge-risk-{{ result.risk_level }}">{{ result.risk_level }}</span>
         </div>
-        <div class="col-md-4">
-          <div class="p-3 border border-secondary rounded">
-            <div class="small text-secondary">Risk Score &amp; Level</div>
-            <div class="fs-4 fw-bold">{{ result.risk_score }}/100 ({{ result.risk_level }})</div>
-          </div>
-        </div>
-        <div class="col-md-4">
-          <div class="p-3 border border-secondary rounded">
-            <div class="small text-secondary">Model Confidence</div>
-            <div class="fs-4 fw-bold">{{ result.model_confidence_pct }}%</div>
-          </div>
+        <div class="progress bg-dark" style="height: 8px;">
+          <div
+            class="progress-bar {{ 'bg-danger' if result.risk_score >= 75 else 'bg-warning' if result.risk_score >= 25 else 'bg-success' }}"
+            role="progressbar"
+            style="width: {{ result.risk_score }}%;"
+            aria-valuenow="{{ result.risk_score }}"
+            aria-valuemin="0"
+            aria-valuemax="100"
+          ></div>
         </div>
       </div>
-
-      <hr class="border-secondary my-3">
-      <p class="mb-1"><strong>Explanation:</strong> {{ result.explanation_summary }}</p>
-      <p class="text-secondary small mb-0">{{ result.risk_breakdown.formula_explanation }}</p>
     </div>
 
-    <div class="card bg-black border-secondary p-4">
-      <h2 class="h5 mb-3">Detected Suspicious Indicators</h2>
+    <div class="col-md-4">
+      <div class="pg-card-alt p-3 h-100">
+        <div class="small pg-muted mb-1">Model Confidence</div>
+        <div class="fs-3 fw-bold">{{ result.model_confidence_pct }}%</div>
+        <div class="small pg-muted">Uncalibrated {{ result.model_name }} score</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pg-card-alt p-3">
+    <div class="fw-semibold mb-1">Prediction Explanation</div>
+    <p class="mb-2">{{ result.explanation_summary }}</p>
+    <p class="small pg-muted mb-0">{{ result.risk_breakdown.formula_explanation }}</p>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="pg-card p-4 h-100">
+      <h2 class="h5 fw-bold mb-3">Suspicious Indicators Detected</h2>
       {% if result.suspicious_indicators %}
-        <ul class="list-group list-group-flush">
+        <div class="d-flex flex-column gap-2">
           {% for item in result.suspicious_indicators %}
-            <li class="list-group-item bg-black text-light border-secondary">
-              <strong>[{{ item.severity|upper }}] {{ item.title }}</strong><br>
-              <span class="text-secondary small">{{ item.detail }}</span>
-            </li>
+            <div class="pg-card-alt p-3">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="fw-semibold">{{ item.title }}</span>
+                <span class="badge {{ 'text-bg-danger' if item.severity == 'high' else 'text-bg-warning' if item.severity == 'medium' else 'text-bg-secondary' }}">
+                  {{ item.severity|upper }}
+                </span>
+              </div>
+              <p class="small pg-muted mb-0">{{ item.detail }}</p>
+            </div>
           {% endfor %}
-        </ul>
+        </div>
       {% else %}
-        <p class="text-secondary mb-0">No suspicious URL indicators detected offline.</p>
+        <div class="pg-card-alt p-3 text-success">
+          No suspicious structural indicators triggered by offline URL inspection.
+        </div>
       {% endif %}
     </div>
-  </main>
-</body>
-</html>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="pg-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 fw-bold mb-0">Top Feature Contributions</h2>
+        <span class="badge text-bg-secondary">{{ 'SHAP TreeExplainer' if result.shap_used else 'Global Importance' }}</span>
+      </div>
+      <div class="pg-chart-box mb-2">
+        <canvas id="localShapChart"></canvas>
+      </div>
+      <p class="small pg-muted mb-0">
+        Positive SHAP impact pushes the prediction toward <strong>Phishing</strong>; negative values push toward <strong>Legitimate</strong>.
+      </p>
+    </div>
+  </div>
+</div>
+
+<div class="pg-card p-4">
+  <details>
+    <summary class="fw-semibold" style="cursor: pointer;">
+      Inspect All 24 Extracted Offline URL Features
+    </summary>
+    <div class="table-responsive mt-3">
+      <table class="table table-sm pg-table mb-0">
+        <thead>
+          <tr>
+            <th>Feature Name</th>
+            <th>Extracted Value</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for feat_name, feat_val in result.extracted_features.items() %}
+            <tr>
+              <td class="font-monospace small">{{ feat_name }}</td>
+              <td class="font-monospace small">{{ feat_val }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </details>
+</div>
+
+<script id="contributors-data" type="application/json">{{ result.top_contributors | tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const contributors = window.PhishGuardCharts.parseJsonScript("contributors-data");
+  const canvas = document.getElementById("localShapChart");
+  if (!contributors || !canvas || typeof Chart === "undefined") return;
+
+  const labels = contributors.map(c => `${c.feature} (${c.value})`);
+  const values = contributors.map(c => c.shap_phishing_impact !== null ? c.shap_phishing_impact : c.global_importance);
+  const colors = values.map(v => v >= 0 ? "rgba(239, 68, 68, 0.8)" : "rgba(34, 197, 94, 0.8)");
+
+  new Chart(canvas, {
+    type: "bar",
+    data: {
+      labels,
+      datasets: [{
+        label: "Phishing Attribution",
+        data: values,
+        backgroundColor: colors,
+        borderRadius: 4
+      }]
+    },
+    options: {
+      indexAxis: "y",
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.15)" } },
+        y: { ticks: { color: "#e2e8f0" }, grid: { display: false } }
+      }
+    }
+  });
+});
+</script>
+{% endblock %}

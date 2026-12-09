@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — PhishGuard{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Security Operations Dashboard</h1>
+    <p class="pg-muted small mb-0">Live summary of SQLite scan activity, risk distribution, and recent detections.</p>
+  </div>
+  <a href="{{ url_for('index') }}" class="btn pg-btn-primary btn-sm px-3">+ New URL Scan</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="pg-card p-3 h-100">
+      <div class="small pg-muted">Total URLs Scanned</div>
+      <div class="fs-2 fw-bold mt-1">{{ stats.total_scans }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="pg-card p-3 h-100">
+      <div class="small pg-muted">Phishing Detected</div>
+      <div class="fs-2 fw-bold text-danger mt-1">{{ stats.phishing_count }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="pg-card p-3 h-100">
+      <div class="small pg-muted">Legitimate Cleared</div>
+      <div class="fs-2 fw-bold text-success mt-1">{{ stats.legitimate_count }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="pg-card p-3 h-100">
+      <div class="small pg-muted">High &amp; Critical Risk</div>
+      <div class="fs-2 fw-bold text-warning mt-1">{{ stats.high_risk_count }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-5">
+    <div class="pg-card p-4 h-100">
+      <h2 class="h6 fw-bold mb-3">Risk Level Distribution</h2>
+      <div class="pg-chart-box">
+        <canvas id="riskDistChart"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="pg-card p-4 h-100">
+      <h2 class="h6 fw-bold mb-3">Daily Scan Activity (Last 14 Active Days)</h2>
+      <div class="pg-chart-box">
+        <canvas id="activityChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="pg-card p-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h6 fw-bold mb-0">Recent Scans</h2>
+    <a href="{{ url_for('history') }}" class="small text-info text-decoration-none">View Full History &rarr;</a>
+  </div>
+
+  {% if stats.recent_scans %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle pg-table mb-0">
+        <thead>
+          <tr>
+            <th>URL</th>
+            <th>Prediction</th>
+            <th>Risk Score</th>
+            <th>Risk Level</th>
+            <th>Timestamp</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in stats.recent_scans %}
+            <tr>
+              <td class="font-monospace small text-break" style="max-width: 360px;">{{ row.submitted_url }}</td>
+              <td>
+                <span class="badge {{ 'text-bg-danger' if row.predicted_label == 'Phishing' else 'text-bg-success' }}">
+                  {{ row.predicted_label }}
+                </span>
+              </td>
+              <td class="fw-semibold">{{ row.risk_score }}/100</td>
+              <td>
+                <span class="badge rounded-pill badge-risk-{{ row.risk_level }}">{{ row.risk_level }}</span>
+              </td>
+              <td class="small pg-muted">{{ row.scan_timestamp }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="pg-muted mb-0">No scans recorded yet. Run your first scan from the Scanner page.</p>
+  {% endif %}
+</div>
+
+<script id="dashboard-stats-data" type="application/json">{{ stats | tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const stats = window.PhishGuardCharts.parseJsonScript("dashboard-stats-data");
+  if (!stats || typeof Chart === "undefined") return;
+
+  const distCanvas = document.getElementById("riskDistChart");
+  if (distCanvas) {
+    const rd = stats.risk_distribution || {};
+    new Chart(distCanvas, {
+      type: "doughnut",
+      data: {
+        labels: ["Low", "Medium", "High", "Critical"],
+        datasets: [{
+          data: [rd.Low || 0, rd.Medium || 0, rd.High || 0, rd.Critical || 0],
+          backgroundColor: ["#22c55e", "#eab308", "#f97316", "#ef4444"],
+          borderColor: "#111827",
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: "bottom", labels: { color: "#e2e8f0" } }
+        }
+      }
+    });
+  }
+
+  const actCanvas = document.getElementById("activityChart");
+  if (actCanvas) {
+    const act = stats.daily_activity || [];
+    new Chart(actCanvas, {
+      type: "bar",
+      data: {
+        labels: act.map(item => item.date),
+        datasets: [
+          {
+            label: "Total Scans",
+            data: act.map(item => item.total),
+            backgroundColor: "rgba(59, 130, 246, 0.75)",
+            borderRadius: 4
+          },
+          {
+            label: "Phishing Detected",
+            data: act.map(item => item.phishing),
+            backgroundColor: "rgba(239, 68, 68, 0.8)",
+            borderRadius: 4
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { labels: { color: "#e2e8f0" } } },
+        scales: {
+          x: { ticks: { color: "#94a3b8" }, grid: { display: false } },
+          y: { beginAtZero: true, ticks: { precision: 0, color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.15)" } }
+        }
+      }
+    });
+  }
+});
+</script>
+{% endblock %}

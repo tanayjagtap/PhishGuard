@@ -1,4 +1,4 @@
-"""Phase 6 & 7: Flask Application Factory, Prediction API, and Scan History Routes.
+"""Phase 6, 7 & 8: Flask Application Factory, API, and Web Dashboard Routes.
 
 Security Controls:
 - Untrusted URLs are validated strictly offline (never fetched or opened).
@@ -10,11 +10,12 @@ Security Controls:
 
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
 
 from dotenv import load_dotenv
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, jsonify, redirect, render_template, request, url_for
 
 from src.database.db import ScanHistoryRepository
 from src.services.predictor import InvalidURLError, PhishGuardPredictor
@@ -28,6 +29,15 @@ def _resolve_path(env_val: str | None, default_rel: str) -> Path:
         return PROJECT_ROOT / default_rel
     candidate = Path(env_val)
     return candidate if candidate.is_absolute() else PROJECT_ROOT / candidate
+
+
+def _load_evaluation_report(report_path: Path) -> dict | None:
+    if not report_path.is_file():
+        return None
+    try:
+        return json.loads(report_path.read_text(encoding="utf-8"))
+    except Exception:
+        return None
 
 
 def create_app(test_config: dict | None = None) -> Flask:
@@ -46,6 +56,9 @@ def create_app(test_config: dict | None = None) -> Flask:
     )
     app.config["DATABASE_PATH"] = _resolve_path(
         os.environ.get("DATABASE_PATH"), "instance/phishguard.db"
+    )
+    app.config["EVAL_REPORT_PATH"] = _resolve_path(
+        os.environ.get("EVAL_REPORT_PATH"), "reports/phase5_evaluation_report.json"
     )
     app.config["MAX_URL_LENGTH"] = int(os.environ.get("MAX_URL_LENGTH", "2048"))
     app.config["TESTING"] = False
@@ -78,19 +91,72 @@ def create_app(test_config: dict | None = None) -> Flask:
 
     @app.get("/")
     def index():
-        return render_template("index.html", error=None, submitted_url="")
+        return render_template("index.html", error=None, submitted_url="", active_page="home")
 
     @app.post("/scan")
     def scan_url_form():
         submitted_url = request.form.get("url", "")
         try:
             result = _run_and_record_scan(submitted_url)
-            return render_template("results.html", result=result)
+            return render_template("results.html", result=result, active_page="home")
         except InvalidURLError as exc:
             return (
-                render_template("index.html", error=str(exc), submitted_url=submitted_url),
+                render_template(
+                    "index.html",
+                    error=str(exc),
+                    submitted_url=submitted_url,
+                    active_page="home",
+                ),
                 400,
             )
+
+    @app.get("/dashboard")
+    def dashboard():
+        stats = db_repo.get_dashboard_stats(recent_limit=10)
+        return render_template("dashboard.html", stats=stats, active_page="dashboard")
+
+    @app.get("/history")
+    def history():
+        search = request.args.get("q", "")
+        label_filter = request.args.get("label", "")
+        risk_filter = request.args.get("risk_level", "")
+        scans = db_repo.list_scans(
+            search=search,
+            label_filter=label_filter,
+            risk_filter=risk_filter,
+            limit=200,
+        )
+        return render_template(
+            "history.html",
+            scans=scans,
+            search=search,
+            label_filter=label_filter,
+            risk_filter=risk_filter,
+            active_page="history",
+        )
+
+    @app.post("/history/delete/<int:scan_id>")
+    def delete_history_item(scan_id: int):
+        db_repo.delete_scan(scan_id)
+        return redirect(url_for("history"))
+
+    @app.post("/history/clear")
+    def clear_history_form():
+        db_repo.clear_history()
+        return redirect(url_for("history"))
+
+    @app.get("/model-performance")
+    def model_performance():
+        report = _load_evaluation_report(Path(app.config["EVAL_REPORT_PATH"]))
+        return render_template(
+            "model_performance.html",
+            report=report,
+            active_page="performance",
+        )
+
+    @app.get("/about")
+    def about():
+        return render_template("about.html", active_page="about")
 
     @app.post("/api/predict")
     def api_predict():
@@ -159,7 +225,15 @@ def create_app(test_config: dict | None = None) -> Flask:
     def handle_not_found(_err):
         if request.path.startswith("/api/"):
             return jsonify({"error": "Endpoint not found."}), 404
-        return render_template("index.html", error="Requested page not found.", submitted_url=""), 404
+        return (
+            render_template(
+                "index.html",
+                error="Requested page not found.",
+                submitted_url="",
+                active_page="home",
+            ),
+            404,
+        )
 
     @app.errorhandler(500)
     def handle_server_error(_err):
@@ -170,6 +244,7 @@ def create_app(test_config: dict | None = None) -> Flask:
                 "index.html",
                 error="An unexpected error occurred while analyzing the URL.",
                 submitted_url="",
+                active_page="home",
             ),
             500,
         )

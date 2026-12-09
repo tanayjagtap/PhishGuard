@@ -47,7 +47,14 @@ This file records verified checkpoints for every completed phase so you can revi
 
 ---
 
+## Checkpoint 3 — Phase 8: Dark Cybersecurity UI & Visualizations (Completed)
+- Created `src/web/static/css/style.css` (dark navy/charcoal theme, blue accents, accessible contrast, risk badges) and `src/web/static/js/main.js`.
+- Created `base.html`, `index.html`, `results.html`, `dashboard.html`, `history.html`, `model_performance.html`, and `about.html` using Bootstrap 5 and Chart.js.
+- Updated `src/web/app.py` with `/dashboard`, `/history`, `/history/delete/<id>`, `/history/clear`, `/model-performance`, and `/about`.
+- Verified all 6 pages and form actions render cleanly with Flask `test_client()`.
+
+---
+
 ## Remaining Phases
-- **Phase 8:** Full dark cybersecurity UI, Dashboard, History, Model Performance, and About pages
 - **Phase 9:** Automated `pytest` suite & security checks
 - **Phase 10:** Complete `README.md`, WSGI deployment config, and GitHub preparation

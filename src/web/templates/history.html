@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Scan History — PhishGuard{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Scan History</h1>
+    <p class="pg-muted small mb-0">Search, filter, or manage previously analyzed URLs stored in SQLite.</p>
+  </div>
+  {% if scans %}
+    <form action="{{ url_for('clear_history_form') }}" method="post" onsubmit="return confirm('Delete all scan history records?');">
+      <button type="submit" class="btn btn-outline-danger btn-sm">Clear All History</button>
+    </form>
+  {% endif %}
+</div>
+
+<div class="pg-card p-3 p-md-4 mb-4">
+  <form action="{{ url_for('history') }}" method="get" class="row g-2 align-items-end">
+    <div class="col-md-5">
+      <label for="q" class="form-label small pg-muted mb-1">Search URL</label>
+      <input id="q" name="q" type="text" class="form-control pg-input" value="{{ search }}" placeholder="Search by domain or URL substring...">
+    </div>
+    <div class="col-6 col-md-3">
+      <label for="label" class="form-label small pg-muted mb-1">Prediction</label>
+      <select id="label" name="label" class="form-select pg-input">
+        <option value="" {{ 'selected' if not label_filter else '' }}>All Predictions</option>
+        <option value="Phishing" {{ 'selected' if label_filter == 'Phishing' else '' }}>Phishing</option>
+        <option value="Legitimate" {{ 'selected' if label_filter == 'Legitimate' else '' }}>Legitimate</option>
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label for="risk_level" class="form-label small pg-muted mb-1">Risk Level</label>
+      <select id="risk_level" name="risk_level" class="form-select pg-input">
+        <option value="" {{ 'selected' if not risk_filter else '' }}>All Levels</option>
+        {% for level in ['Low', 'Medium', 'High', 'Critical'] %}
+          <option value="{{ level }}" {{ 'selected' if risk_filter == level else '' }}>{{ level }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn pg-btn-primary w-100">Filter</button>
+      <a href="{{ url_for('history') }}" class="btn btn-outline-secondary">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="pg-card p-4">
+  {% if scans %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle pg-table mb-0">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Submitted URL</th>
+            <th>Prediction</th>
+            <th>Confidence</th>
+            <th>Risk Score</th>
+            <th>Risk Level</th>
+            <th>Scanned At</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in scans %}
+            <tr>
+              <td class="small pg-muted">{{ row.id }}</td>
+              <td class="font-monospace small text-break" style="max-width: 340px;">{{ row.submitted_url }}</td>
+              <td>
+                <span class="badge {{ 'text-bg-danger' if row.predicted_label == 'Phishing' else 'text-bg-success' }}">
+                  {{ row.predicted_label }}
+                </span>
+              </td>
+              <td class="small">{{ '%.1f'|format(row.prediction_probability * 100) }}%</td>
+              <td class="fw-semibold">{{ row.risk_score }}/100</td>
+              <td>
+                <span class="badge rounded-pill badge-risk-{{ row.risk_level }}">{{ row.risk_level }}</span>
+              </td>
+              <td class="small pg-muted">{{ row.scan_timestamp }}</td>
+              <td class="text-end">
+                <form action="{{ url_for('delete_history_item', scan_id=row.id) }}" method="post" class="d-inline">
+                  <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="pg-muted mb-0">No scan history records match your current filter.</p>
+  {% endif %}
+</div>
+{% endblock %}

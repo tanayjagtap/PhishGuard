@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}About — PhishGuard{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="pg-card p-4 mb-4">
+      <h1 class="h3 fw-bold mb-2">About PhishGuard</h1>
+      <p class="pg-muted mb-3">
+        PhishGuard is an offline-first machine learning web application designed to detect phishing URLs, score structural URL risk transparently, and explain suspicious characteristics without ever fetching untrusted external webpages.
+      </p>
+      <h2 class="h6 fw-bold">Technology Stack</h2>
+      <div class="d-flex flex-wrap gap-2 mb-3">
+        {% for tech in ['Python', 'Pandas', 'NumPy', 'Scikit-learn', 'XGBoost', 'SHAP', 'Joblib', 'tldextract', 'Flask', 'SQLite', 'Bootstrap 5', 'Chart.js'] %}
+          <span class="badge text-bg-secondary px-3 py-2">{{ tech }}</span>
+        {% endfor %}
+      </div>
+      <h2 class="h6 fw-bold">Dataset &amp; Anti-Leakage Methodology</h2>
+      <p class="small pg-muted mb-2">
+        Trained on the <strong>PhiUSIIL Phishing URL Dataset</strong> (UCI ML Repository ID 967; Prasad &amp; Chandra, 2023) containing <code>235,795</code> raw records (<code>235,370</code> after URL deduplication; <code>1 = Legitimate</code>, <code>0 = Phishing</code>).
+      </p>
+      <p class="small pg-muted mb-0">
+        To eliminate data leakage and train-serve skew, <code>28</code> webpage/HTML-derived columns and <code>3</code> corpus-dependent reference columns (<code>URLSimilarityIndex</code>, <code>TLDLegitimateProb</code>, <code>URLCharProb</code>) were excluded. Models were evaluated using a domain-grouped stratified split (<code>60/20/20</code>) with zero domain overlap across splits.
+      </p>
+    </div>
+
+    <div class="pg-card p-4">
+      <h2 class="h5 fw-bold mb-3">Known Limitations &amp; Future Roadmap</h2>
+      <ul class="small pg-muted mb-0 d-flex flex-column gap-2">
+        <li><strong>Offline URL Structure Only:</strong> PhishGuard v1 does not fetch webpage HTML, SSL certificates, WHOIS age, or DNS records.</li>
+        <li><strong>Dataset Homepage Bias:</strong> Legitimate samples in PhiUSIIL are predominantly HTTPS root homepages, so legitimate URLs with long query paths may receive higher suspicion scores.</li>
+        <li><strong>Probabilistic Estimates:</strong> Model outputs and risk scores (<code>0–100</code>) are decision-support tools, not absolute security guarantees.</li>
+        <li><strong>Planned v2 Expansion:</strong> Modular architecture is ready to add email phishing header/body analysis and sandboxed live inspection.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="pg-card p-4 h-100">
+      <h2 class="h5 fw-bold mb-3">Architecture &amp; Developer</h2>
+      <p class="small pg-muted">
+        Built as a modular Computer Engineering cybersecurity &amp; machine learning portfolio project separating data processing, offline URL feature extraction, model training/XAI, SQLite persistence, and Flask presentation.
+      </p>
+      <hr class="border-secondary">
+      <div class="small">
+        <div class="mb-2"><strong>Developer:</strong> Computer Engineering Portfolio Project</div>
+        <div class="mb-2"><strong>Model Artifact:</strong> Random Forest Pipeline (Joblib)</div>
+        <div class="mb-0"><strong>Security Posture:</strong> Zero-fetch offline parsing, XSS-escaped Jinja2 templates, parameterized SQLite queries.</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

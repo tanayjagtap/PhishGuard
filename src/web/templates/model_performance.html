@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+{% block title %}Model Performance — PhishGuard{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h1 class="h3 fw-bold mb-1">Model Evaluation &amp; Performance Report</h1>
+  <p class="pg-muted small mb-0">
+    Evaluated on a domain-grouped held-out test set (47,074 unseen-domain URLs) from the PhiUSIIL dataset.
+  </p>
+</div>
+
+{% if report %}
+  {% set tm = report.test_metrics %}
+  <div class="pg-card p-4 mb-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+      <div>
+        <span class="small pg-muted">Selected Production Model</span>
+        <h2 class="h4 fw-bold text-info mb-0">{{ report.selected_model }}</h2>
+      </div>
+      <div class="small pg-muted font-monospace">
+        Params: {{ report.best_params }}
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="pg-card-alt p-3 text-center">
+          <div class="small pg-muted">Accuracy</div>
+          <div class="fs-4 fw-bold">{{ '%.2f'|format(tm.accuracy * 100) }}%</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="pg-card-alt p-3 text-center">
+          <div class="small pg-muted">Phish Precision</div>
+          <div class="fs-4 fw-bold">{{ '%.2f'|format(tm.phishing_precision * 100) }}%</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="pg-card-alt p-3 text-center">
+          <div class="small pg-muted">Phish Recall</div>
+          <div class="fs-4 fw-bold text-info">{{ '%.2f'|format(tm.phishing_recall * 100) }}%</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="pg-card-alt p-3 text-center">
+          <div class="small pg-muted">Phish F1</div>
+          <div class="fs-4 fw-bold">{{ '%.2f'|format(tm.phishing_f1 * 100) }}%</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="pg-card-alt p-3 text-center">
+          <div class="small pg-muted">ROC-AUC</div>
+          <div class="fs-4 fw-bold">{{ '%.4f'|format(tm.roc_auc) }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="pg-card-alt p-3 text-center">
+          <div class="small pg-muted">PR-AUC</div>
+          <div class="fs-4 fw-bold">{{ '%.4f'|format(tm.pr_auc) }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-lg-7">
+      <div class="pg-card p-4 h-100">
+        <h2 class="h6 fw-bold mb-3">5-Model Test Comparison</h2>
+        <div class="pg-chart-box">
+          <canvas id="modelCompareChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="pg-card p-4 h-100">
+        <h2 class="h6 fw-bold mb-3">Test Confusion Matrix ({{ report.selected_model }})</h2>
+        {% set cm = tm.confusion_matrix %}
+        <div class="table-responsive mb-3">
+          <table class="table table-bordered text-center align-middle pg-table mb-0">
+            <thead>
+              <tr>
+                <th></th>
+                <th>Pred: Legitimate</th>
+                <th>Pred: Phishing</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th class="small pg-muted">Actual: Legitimate</th>
+                <td class="bg-success bg-opacity-10 fw-bold text-success">{{ '{:,}'.format(cm.true_legitimate_tn) }} (TN)</td>
+                <td class="bg-warning bg-opacity-10 fw-bold text-warning">{{ '{:,}'.format(cm.false_phishing_fp) }} (FP)</td>
+              </tr>
+              <tr>
+                <th class="small pg-muted">Actual: Phishing</th>
+                <td class="bg-danger bg-opacity-10 fw-bold text-danger">{{ '{:,}'.format(cm.missed_phishing_fn) }} (FN)</td>
+                <td class="bg-primary bg-opacity-10 fw-bold text-info">{{ '{:,}'.format(cm.caught_phishing_tp) }} (TP)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small pg-muted mb-0">
+          {{ report.error_analysis_notes.recall_precision_tradeoff }}
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-lg-6">
+      <div class="pg-card p-4 h-100">
+        <h2 class="h6 fw-bold mb-3">Top 10 Feature Importances</h2>
+        <div class="pg-chart-box">
+          <canvas id="featureImportanceChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="pg-card p-4 h-100">
+        <h2 class="h6 fw-bold mb-3">All Evaluated Algorithms (Test Set)</h2>
+        <div class="table-responsive">
+          <table class="table table-sm pg-table mb-0">
+            <thead>
+              <tr>
+                <th>Algorithm</th>
+                <th>Acc</th>
+                <th>Prec</th>
+                <th>Recall</th>
+                <th>F1</th>
+                <th>ROC-AUC</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for m in report.all_models_test_summary %}
+                <tr>
+                  <td class="fw-semibold">{{ m.model_name }}</td>
+                  <td>{{ '%.4f'|format(m.accuracy) }}</td>
+                  <td>{{ '%.4f'|format(m.phishing_precision) }}</td>
+                  <td>{{ '%.4f'|format(m.phishing_recall) }}</td>
+                  <td>{{ '%.4f'|format(m.phishing_f1) }}</td>
+                  <td>{{ '%.4f'|format(m.roc_auc) }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script id="eval-report-data" type="application/json">{{ report | tojson }}</script>
+{% else %}
+  <div class="alert alert-warning">
+    Evaluation report not found. Run <code>python src/models/train.py</code> and <code>python src/models/evaluate.py</code> first.
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const report = window.PhishGuardCharts.parseJsonScript("eval-report-data");
+  if (!report || typeof Chart === "undefined") return;
+
+  const compCanvas = document.getElementById("modelCompareChart");
+  if (compCanvas && report.all_models_test_summary) {
+    const models = report.all_models_test_summary;
+    new Chart(compCanvas, {
+      type: "bar",
+      data: {
+        labels: models.map(m => m.model_name),
+        datasets: [
+          {
+            label: "Phishing Recall",
+            data: models.map(m => m.phishing_recall),
+            backgroundColor: "rgba(59, 130, 246, 0.85)",
+            borderRadius: 4
+          },
+          {
+            label: "Phishing F1",
+            data: models.map(m => m.phishing_f1),
+            backgroundColor: "rgba(34, 197, 94, 0.8)",
+            borderRadius: 4
+          },
+          {
+            label: "ROC-AUC",
+            data: models.map(m => m.roc_auc),
+            backgroundColor: "rgba(234, 179, 8, 0.8)",
+            borderRadius: 4
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { labels: { color: "#e2e8f0" } } },
+        scales: {
+          x: { ticks: { color: "#94a3b8" }, grid: { display: false } },
+          y: { min: 0.96, max: 1.0, ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.15)" } }
+        }
+      }
+    });
+  }
+
+  const fiCanvas = document.getElementById("featureImportanceChart");
+  if (fiCanvas && report.ranked_feature_importances) {
+    const top10 = report.ranked_feature_importances.slice(0, 10);
+    new Chart(fiCanvas, {
+      type: "bar",
+      data: {
+        labels: top10.map(i => i.feature),
+        datasets: [{
+          label: "Importance",
+          data: top10.map(i => i.importance),
+          backgroundColor: "rgba(59, 130, 246, 0.85)",
+          borderRadius: 4
+        }]
+      },
+      options: {
+        indexAxis: "y",
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.15)" } },
+          y: { ticks: { color: "#e2e8f0" }, grid: { display: false } }
+        }
+      }
+    });
+  }
+});
+</script>
+{% endblock %}
