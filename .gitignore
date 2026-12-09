@@ -21,10 +21,11 @@ data/processed/*.parquet
 !data/raw/.gitkeep
 !data/processed/.gitkeep
 
-# Trained model binaries
+# Trained model binaries (keep phishguard_pipeline.joblib for deployment; ignore other experiments)
 models/*.joblib
 models/*.pkl
 !models/.gitkeep
+!models/phishguard_pipeline.joblib
 
 # Local SQLite databases
 instance/

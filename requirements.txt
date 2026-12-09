@@ -14,9 +14,11 @@ ucimlrepo>=0.0.7
 # URL Parsing
 tldextract>=5.1.0
 
-# Web Backend
+# Web Backend & Production WSGI
 flask>=3.0.0
 python-dotenv>=1.0.1
+gunicorn>=23.0.0; sys_platform != "win32"
+waitress>=3.0.0
 
 # Visualization
 matplotlib>=3.9.0

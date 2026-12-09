@@ -62,5 +62,12 @@ This file records verified checkpoints for every completed phase so you can revi
 
 ---
 
-## Remaining Phases
-- **Phase 10:** Complete `README.md`, WSGI deployment config, and GitHub preparation
+## Checkpoint 5 — Phase 10: Documentation, Deployment Prep & GitHub (Completed)
+- Added production WSGI entry point (`wsgi.py`), `Procfile`, `Dockerfile`, and cross-platform WSGI dependencies (`gunicorn` for Linux, `waitress` for Windows) in `requirements.txt`.
+- Updated `.gitignore` to allow `models/phishguard_pipeline.joblib` (`2.22 MB`) for zero-dataset cloud deployment while keeping raw/processed CSVs excluded.
+- Created complete portfolio `README.md` covering architecture, dataset anti-leakage decisions, model metrics, database schema, installation, training, testing, and deployment.
+
+---
+
+## All 10 Phases Complete!
+Use `git log --oneline --decorate` to view or backtrack to any milestone (`checkpoint-phase-6`, `checkpoint-phase-7`, `checkpoint-phase-8`, `checkpoint-phase-9`, `checkpoint-phase-10`).
