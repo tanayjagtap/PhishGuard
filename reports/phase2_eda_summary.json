@@ -1,0 +1,156 @@
+{
+  "raw_shape": {
+    "rows": 235795,
+    "columns": 55
+  },
+  "cleaning_audit": {
+    "initial_rows": 235795,
+    "dropped_filename_column": false,
+    "empty_urls_removed": 0,
+    "conflicting_label_rows_removed": 0,
+    "duplicate_urls_removed": 425,
+    "final_rows": 235370,
+    "unique_domains_after_cleaning": 220086
+  },
+  "cleaned_target_distribution": {
+    "0": {
+      "count": 100520,
+      "percentage": 42.71
+    },
+    "1": {
+      "count": 134850,
+      "percentage": 57.29
+    }
+  },
+  "feature_categorization": {
+    "identifier_and_raw_text": [
+      "URL",
+      "Domain",
+      "TLD",
+      "Title"
+    ],
+    "webpage_derived_excluded": [
+      "LineOfCode",
+      "LargestLineLength",
+      "HasTitle",
+      "DomainTitleMatchScore",
+      "URLTitleMatchScore",
+      "HasFavicon",
+      "Robots",
+      "IsResponsive",
+      "NoOfURLRedirect",
+      "NoOfSelfRedirect",
+      "HasDescription",
+      "NoOfPopup",
+      "NoOfiFrame",
+      "HasExternalFormSubmit",
+      "HasSocialNet",
+      "HasSubmitButton",
+      "HasHiddenFields",
+      "HasPasswordField",
+      "Bank",
+      "Pay",
+      "Crypto",
+      "HasCopyrightInfo",
+      "NoOfImage",
+      "NoOfCSS",
+      "NoOfJS",
+      "NoOfSelfRef",
+      "NoOfEmptyRef",
+      "NoOfExternalRef"
+    ],
+    "corpus_dependent_excluded": [
+      "URLSimilarityIndex",
+      "TLDLegitimateProb",
+      "URLCharProb"
+    ],
+    "intrinsic_url_features_explored": [
+      "URLLength",
+      "DomainLength",
+      "IsDomainIP",
+      "TLDLength",
+      "NoOfSubDomain",
+      "HasObfuscation",
+      "NoOfObfuscatedChar",
+      "ObfuscationRatio",
+      "NoOfLettersInURL",
+      "LetterRatioInURL",
+      "NoOfDegitsInURL",
+      "DegitRatioInURL",
+      "NoOfEqualsInURL",
+      "NoOfQMarkInURL",
+      "NoOfAmpersandInURL",
+      "NoOfOtherSpecialCharsInURL",
+      "SpacialCharRatioInURL",
+      "IsHTTPS",
+      "CharContinuationRate"
+    ]
+  },
+  "excluded_corpus_feature_correlations_with_label": {
+    "URLSimilarityIndex": 0.8603,
+    "TLDLegitimateProb": 0.0972,
+    "URLCharProb": 0.4695
+  },
+  "top_10_tlds": {
+    "com": 112382,
+    "org": 18792,
+    "net": 7076,
+    "app": 6467,
+    "uk": 6395,
+    "co": 5408,
+    "io": 4174,
+    "de": 3994,
+    "ru": 3870,
+    "au": 2979
+  },
+  "intrinsic_feature_means_by_label": {
+    "0": {
+      "URLLength": 45.7028,
+      "DomainLength": 24.4442,
+      "IsDomainIP": 0.0063,
+      "TLDLength": 2.8191,
+      "NoOfSubDomain": 1.1694,
+      "HasObfuscation": 0.0048,
+      "NoOfObfuscatedChar": 0.0583,
+      "ObfuscationRatio": 0.0003,
+      "NoOfLettersInURL": 28.0887,
+      "LetterRatioInURL": 0.5681,
+      "NoOfDegitsInURL": 4.3242,
+      "DegitRatioInURL": 0.0639,
+      "NoOfEqualsInURL": 0.1459,
+      "NoOfQMarkInURL": 0.0689,
+      "NoOfAmpersandInURL": 0.0587,
+      "NoOfOtherSpecialCharsInURL": 3.7998,
+      "SpacialCharRatioInURL": 0.0832,
+      "IsHTTPS": 0.4912,
+      "CharContinuationRate": 0.7288
+    },
+    "1": {
+      "URLLength": 26.2286,
+      "DomainLength": 19.2286,
+      "IsDomainIP": 0.0,
+      "TLDLength": 2.7234,
+      "NoOfSubDomain": 1.1617,
+      "HasObfuscation": 0.0,
+      "NoOfObfuscatedChar": 0.0,
+      "ObfuscationRatio": 0.0,
+      "NoOfLettersInURL": 12.9331,
+      "LetterRatioInURL": 0.4767,
+      "NoOfDegitsInURL": 0.0506,
+      "DegitRatioInURL": 0.0021,
+      "NoOfEqualsInURL": 0.0,
+      "NoOfQMarkInURL": 0.0,
+      "NoOfAmpersandInURL": 0.0,
+      "NoOfOtherSpecialCharsInURL": 1.2448,
+      "SpacialCharRatioInURL": 0.0484,
+      "IsHTTPS": 1.0,
+      "CharContinuationRate": 0.9332
+    }
+  },
+  "saved_charts": [
+    "C:\\Users\\TANAY\\.gemini\\antigravity\\scratch\\phishguard\\reports\\figures\\01_label_distribution.png",
+    "C:\\Users\\TANAY\\.gemini\\antigravity\\scratch\\phishguard\\reports\\figures\\02_url_features_by_label.png",
+    "C:\\Users\\TANAY\\.gemini\\antigravity\\scratch\\phishguard\\reports\\figures\\03_url_feature_correlation.png"
+  ],
+  "processed_dataset_path": "C:\\Users\\TANAY\\.gemini\\antigravity\\scratch\\phishguard\\data\\processed\\phiusiil_cleaned_urls.csv"
+}

@@ -1,0 +1,408 @@
+{
+  "csv_path": "C:\\Users\\TANAY\\.gemini\\antigravity\\scratch\\phishguard\\data\\raw\\PhiUSIIL_Phishing_URL_Dataset.csv",
+  "shape": {
+    "rows": 235795,
+    "columns": 55
+  },
+  "total_missing_values": 0,
+  "duplicate_rows": 0,
+  "duplicate_urls": 425,
+  "target_column": "label",
+  "target_distribution": {
+    "1": {
+      "count": 134850,
+      "percentage": 57.19
+    },
+    "0": {
+      "count": 100945,
+      "percentage": 42.81
+    }
+  },
+  "columns": [
+    {
+      "name": "URL",
+      "dtype": "str",
+      "missing": 0,
+      "nunique": 235370,
+      "sample": "https://www.southbankmosaics.com"
+    },
+    {
+      "name": "URLLength",
+      "dtype": "int64",
+      "missing": 0,
+      "nunique": 482,
+      "sample": "31"
+    },
+    {
+      "name": "Domain",
+      "dtype": "str",
+      "missing": 0,
+      "nunique": 220086,
+      "sample": "www.southbankmosaics.com"
+    },
+    {
+      "name": "DomainLength",
+      "dtype": "int64",
+      "missing": 0,
+      "nunique": 101,
+      "sample": "24"
+    },
+    {
+      "name": "IsDomainIP",
+      "dtype": "int64",
+      "missing": 0,
+      "nunique": 2,
+      "sample": "0"
+    },
+    {
+      "name": "TLD",
+      "dtype": "str",
+      "missing": 0,
+      "nunique": 695,
+      "sample": "com"
+    },
+    {
+      "name": "URLSimilarityIndex",
+      "dtype": "float64",
+      "missing": 0,
+      "nunique": 36360,
+      "sample": "100.0"
+    },
+    {
+      "name": "CharContinuationRate",
+      "dtype": "float64",
+      "missing": 0,
+      "nunique": 898,
+      "sample": "1.0"
+    },
+    {
+      "name": "TLDLegitimateProb",
+      "dtype": "float64",
+      "missing": 0,
+      "nunique": 465,
+      "sample": "0.5229071"
+    },
+    {
+      "name": "URLCharProb",
+      "dtype": "float64",
+      "missing": 0,
+      "nunique": 227421,
+      "sample": "0.061933179"
+    },
+    {
+      "name": "TLDLength",
+      "dtype": "int64",
+      "missing": 0,
+      "nunique": 12,
+      "sample": "3"
+    },
+    {
+      "name": "NoOfSubDomain",
+      "dtype": "int64",
+      "missing": 0,
+      "nunique": 10,
+      "sample": "1"
+    },
+    {
+      "name": "HasObfuscation",
+      "dtype": "int64",
+      "missing": 0,
+      "nunique": 2,
+      "sample": "0"
+    },
+    {
+      "name": "NoOfObfuscatedChar",
+      "dtype": "int64",
+      "missing": 0,
+      "nunique": 20,
+      "sample": "0"
+    },
+    {
+      "name": "ObfuscationRatio",
+      "dtype": "float64",
+      "missing": 0,
+      "nunique": 146,
+      "sample": "0.0"
+    },
+    {
+      "name": "NoOfLettersInURL",
+      "dtype": "int64",
+      "missing": 0,
+      "nunique": 421,
+      "sample": "18"
+    },
+    {
+      "name": "LetterRatioInURL",
+      "dtype": "float64",
+      "missing": 0,
+      "nunique": 709,
+      "sample": "0.581"
+    },
+    {
+      "name": "NoOfDegitsInURL",
+      "dtype": "int64",
+      "missing": 0,
+      "nunique": 182,
+      "sample": "0"
+    },
+    {
+      "name": "DegitRatioInURL",
+      "dtype": "float64",
+      "missing": 0,
+      "nunique": 575,
+      "sample": "0.0"
+    },
+    {
+      "name": "NoOfEqualsInURL",
+      "dtype": "int64",
+      "missing": 0,
+      "nunique": 25,
+      "sample": "0"
+    },
+    {
+      "name": "NoOfQMarkInURL",
+      "dtype": "int64",
+      "missing": 0,
+      "nunique": 5,
+      "sample": "0"
+    },
+    {
+      "name": "NoOfAmpersandInURL",
+      "dtype": "int64",
+      "missing": 0,
+      "nunique": 31,
+      "sample": "0"
+    },
+    {
+      "name": "NoOfOtherSpecialCharsInURL",
+      "dtype": "int64",
+      "missing": 0,
+      "nunique": 74,
+      "sample": "1"
+    },
+    {
+      "name": "SpacialCharRatioInURL",
+      "dtype": "float64",
+      "missing": 0,
+      "nunique": 240,
+      "sample": "0.032"
+    },
+    {
+      "name": "IsHTTPS",
+      "dtype": "int64",
+      "missing": 0,
+      "nunique": 2,
+      "sample": "1"
+    },
+    {
+      "name": "LineOfCode",
+      "dtype": "int64",
+      "missing": 0,
+      "nunique": 10738,
+      "sample": "558"
+    },
+    {
+      "name": "LargestLineLength",
+      "dtype": "int64",
+      "missing": 0,
+      "nunique": 26181,
+      "sample": "9381"
+    },
+    {
+      "name": "HasTitle",
+      "dtype": "int64",
+      "missing": 0,
+      "nunique": 2,
+      "sample": "1"
+    },
+    {
+      "name": "Title",
+      "dtype": "str",
+      "missing": 0,
+      "nunique": 197874,
+      "sample": "\u00e0\u00b8\u201a\u00e0\u00b9\u02c6\u00e0\u00b8\u00b2\u00e0\u00b8\u00a7\u00e0\u00b8\u00aa\u00e0\u00b8\u201d \u00e0\u00b8\u201a\u00e0\u00b9\u02c6\u00e0\u00b8\u00b2\u00e0\u00b8\u00a7\u00e0\u00b8\u00a7\u00e0\u00b8\u00b1\u00e0\u00b8\u2122\u00e0\u00b8\u2122\u00e0\u00b8\u00b5\u00e0\u00b9\u2030 \u00e0\u00b8\u201a\u00e0\u00b9\u02c6\u00e0\u00b8\u00b2\u00e0\u00b8\u00a7\u00e0\u00b8\u0081\u00e0\u00b8\u00b5\u00e0\u00b8\u00ac\u00e0\u00b8\u00b2 \u00e0\u00b8\u201a\u00e0\u00b9\u02c6\u00e0\u00b8\u00b2\u00e0\u00b8\u00a7\u00e0\u00b8\u0161\u00e0\u00b8\u00b1\u00e0\u00b8\u2122\u00e0\u00b9\u20ac\u00e0\u00b8\u2014\u00e0\u00b8\u00b4\u00e0\u00b8\u2021 \u00e0\u00b8\u00ad\u00e0\u00b8\u00b1\u00e0\u00b8\u017e\u00e0\u00b9"
+    },
+    {
+      "name": "DomainTitleMatchScore",
+      "dtype": "float64",
+      "missing": 0,
+      "nunique": 152,
+      "sample": "0.0"
+    },
+    {
+      "name": "URLTitleMatchScore",
+      "dtype": "float64",
+      "missing": 0,
+      "nunique": 497,
+      "sample": "0.0"
+    },
+    {
+      "name": "HasFavicon",
+      "dtype": "int64",
+      "missing": 0,
+      "nunique": 2,
+      "sample": "0"
+    },
+    {
+      "name": "Robots",
+      "dtype": "int64",
+      "missing": 0,
+      "nunique": 2,
+      "sample": "1"
+    },
+    {
+      "name": "IsResponsive",
+      "dtype": "int64",
+      "missing": 0,
+      "nunique": 2,
+      "sample": "1"
+    },
+    {
+      "name": "NoOfURLRedirect",
+      "dtype": "int64",
+      "missing": 0,
+      "nunique": 2,
+      "sample": "0"
+    },
+    {
+      "name": "NoOfSelfRedirect",
+      "dtype": "int64",
+      "missing": 0,
+      "nunique": 2,
+      "sample": "0"
+    },
+    {
+      "name": "HasDescription",
+      "dtype": "int64",
+      "missing": 0,
+      "nunique": 2,
+      "sample": "0"
+    },
+    {
+      "name": "NoOfPopup",
+      "dtype": "int64",
+      "missing": 0,
+      "nunique": 115,
+      "sample": "0"
+    },
+    {
+      "name": "NoOfiFrame",
+      "dtype": "int64",
+      "missing": 0,
+      "nunique": 119,
+      "sample": "1"
+    },
+    {
+      "name": "HasExternalFormSubmit",
+      "dtype": "int64",
+      "missing": 0,
+      "nunique": 2,
+      "sample": "0"
+    },
+    {
+      "name": "HasSocialNet",
+      "dtype": "int64",
+      "missing": 0,
+      "nunique": 2,
+      "sample": "0"
+    },
+    {
+      "name": "HasSubmitButton",
+      "dtype": "int64",
+      "missing": 0,
+      "nunique": 2,
+      "sample": "1"
+    },
+    {
+      "name": "HasHiddenFields",
+      "dtype": "int64",
+      "missing": 0,
+      "nunique": 2,
+      "sample": "1"
+    },
+    {
+      "name": "HasPasswordField",
+      "dtype": "int64",
+      "missing": 0,
+      "nunique": 2,
+      "sample": "0"
+    },
+    {
+      "name": "Bank",
+      "dtype": "int64",
+      "missing": 0,
+      "nunique": 2,
+      "sample": "1"
+    },
+    {
+      "name": "Pay",
+      "dtype": "int64",
+      "missing": 0,
+      "nunique": 2,
+      "sample": "0"
+    },
+    {
+      "name": "Crypto",
+      "dtype": "int64",
+      "missing": 0,
+      "nunique": 2,
+      "sample": "0"
+    },
+    {
+      "name": "HasCopyrightInfo",
+      "dtype": "int64",
+      "missing": 0,
+      "nunique": 2,
+      "sample": "1"
+    },
+    {
+      "name": "NoOfImage",
+      "dtype": "int64",
+      "missing": 0,
+      "nunique": 992,
+      "sample": "34"
+    },
+    {
+      "name": "NoOfCSS",
+      "dtype": "int64",
+      "missing": 0,
+      "nunique": 209,
+      "sample": "20"
+    },
+    {
+      "name": "NoOfJS",
+      "dtype": "int64",
+      "missing": 0,
+      "nunique": 253,
+      "sample": "28"
+    },
+    {
+      "name": "NoOfSelfRef",
+      "dtype": "int64",
+      "missing": 0,
+      "nunique": 1374,
+      "sample": "119"
+    },
+    {
+      "name": "NoOfEmptyRef",
+      "dtype": "int64",
+      "missing": 0,
+      "nunique": 296,
+      "sample": "0"
+    },
+    {
+      "name": "NoOfExternalRef",
+      "dtype": "int64",
+      "missing": 0,
+      "nunique": 1191,
+      "sample": "124"
+    },
+    {
+      "name": "label",
+      "dtype": "int64",
+      "missing": 0,
+      "nunique": 2,
+      "sample": "1"
+    }
+  ]
+}

@@ -1,0 +1,233 @@
+{
+  "dataset_splits": {
+    "train_rows": 141222,
+    "val_rows": 47074,
+    "test_rows": 47074,
+    "train_phishing_pct": 42.71,
+    "val_phishing_pct": 42.71,
+    "test_phishing_pct": 42.71,
+    "domain_overlap_verified_zero": true
+  },
+  "feature_count": 24,
+  "feature_names": [
+    "url_length",
+    "domain_length",
+    "num_dots",
+    "num_subdomains",
+    "num_hyphens",
+    "num_underscores",
+    "num_special_chars",
+    "num_digits",
+    "has_ip_address",
+    "has_at_symbol",
+    "has_suspicious_encoding",
+    "has_unusual_port",
+    "is_url_shortener",
+    "is_https",
+    "num_path_segments",
+    "query_param_count",
+    "has_suspicious_words",
+    "suspicious_word_count",
+    "digit_ratio",
+    "special_char_ratio",
+    "path_length",
+    "query_length",
+    "domain_digit_ratio",
+    "has_punycode"
+  ],
+  "selection_criterion": "0.40 * phishing_recall + 0.35 * phishing_f1 + 0.25 * pr_auc (selected on validation split)",
+  "selected_model": "Random Forest",
+  "model_artifact_path": "C:\\Users\\TANAY\\.gemini\\antigravity\\scratch\\phishguard\\models\\phishguard_pipeline.joblib",
+  "models": [
+    {
+      "model_name": "Logistic Regression",
+      "best_params": {
+        "C": 1.0
+      },
+      "tuning_seconds": 1.69,
+      "validation_metrics": {
+        "accuracy": 0.9936,
+        "phishing_precision": 0.9988,
+        "phishing_recall": 0.9862,
+        "phishing_f1": 0.9924,
+        "roc_auc": 0.9959,
+        "pr_auc": 0.997,
+        "confusion_matrix": {
+          "true_legitimate_tn": 26946,
+          "false_phishing_fp": 24,
+          "missed_phishing_fn": 278,
+          "caught_phishing_tp": 19826
+        }
+      },
+      "test_metrics": {
+        "accuracy": 0.9938,
+        "phishing_precision": 0.999,
+        "phishing_recall": 0.9864,
+        "phishing_f1": 0.9927,
+        "roc_auc": 0.9954,
+        "pr_auc": 0.9968,
+        "confusion_matrix": {
+          "true_legitimate_tn": 26951,
+          "false_phishing_fp": 19,
+          "missed_phishing_fn": 274,
+          "caught_phishing_tp": 19830
+        }
+      },
+      "selection_score_val": 0.9911,
+      "selection_score_test": 0.9912
+    },
+    {
+      "model_name": "Decision Tree",
+      "best_params": {
+        "max_depth": 18,
+        "min_samples_leaf": 5
+      },
+      "tuning_seconds": 0.69,
+      "validation_metrics": {
+        "accuracy": 0.9953,
+        "phishing_precision": 0.9986,
+        "phishing_recall": 0.9903,
+        "phishing_f1": 0.9944,
+        "roc_auc": 0.9964,
+        "pr_auc": 0.9971,
+        "confusion_matrix": {
+          "true_legitimate_tn": 26943,
+          "false_phishing_fp": 27,
+          "missed_phishing_fn": 196,
+          "caught_phishing_tp": 19908
+        }
+      },
+      "test_metrics": {
+        "accuracy": 0.9955,
+        "phishing_precision": 0.9984,
+        "phishing_recall": 0.9911,
+        "phishing_f1": 0.9947,
+        "roc_auc": 0.9966,
+        "pr_auc": 0.9973,
+        "confusion_matrix": {
+          "true_legitimate_tn": 26938,
+          "false_phishing_fp": 32,
+          "missed_phishing_fn": 179,
+          "caught_phishing_tp": 19925
+        }
+      },
+      "selection_score_val": 0.9934,
+      "selection_score_test": 0.9939
+    },
+    {
+      "model_name": "Random Forest",
+      "best_params": {
+        "n_estimators": 100,
+        "max_depth": 12,
+        "min_samples_leaf": 5
+      },
+      "tuning_seconds": 16.45,
+      "validation_metrics": {
+        "accuracy": 0.9957,
+        "phishing_precision": 0.9989,
+        "phishing_recall": 0.991,
+        "phishing_f1": 0.995,
+        "roc_auc": 0.9975,
+        "pr_auc": 0.9981,
+        "confusion_matrix": {
+          "true_legitimate_tn": 26949,
+          "false_phishing_fp": 21,
+          "missed_phishing_fn": 181,
+          "caught_phishing_tp": 19923
+        }
+      },
+      "test_metrics": {
+        "accuracy": 0.9958,
+        "phishing_precision": 0.9986,
+        "phishing_recall": 0.9914,
+        "phishing_f1": 0.995,
+        "roc_auc": 0.9976,
+        "pr_auc": 0.9982,
+        "confusion_matrix": {
+          "true_legitimate_tn": 26942,
+          "false_phishing_fp": 28,
+          "missed_phishing_fn": 172,
+          "caught_phishing_tp": 19932
+        }
+      },
+      "selection_score_val": 0.9942,
+      "selection_score_test": 0.9944
+    },
+    {
+      "model_name": "Support Vector Machine",
+      "best_params": {
+        "C": 0.1
+      },
+      "tuning_seconds": 18.06,
+      "validation_metrics": {
+        "accuracy": 0.9936,
+        "phishing_precision": 0.9994,
+        "phishing_recall": 0.9855,
+        "phishing_f1": 0.9924,
+        "roc_auc": 0.9958,
+        "pr_auc": 0.997,
+        "confusion_matrix": {
+          "true_legitimate_tn": 26959,
+          "false_phishing_fp": 11,
+          "missed_phishing_fn": 291,
+          "caught_phishing_tp": 19813
+        }
+      },
+      "test_metrics": {
+        "accuracy": 0.9936,
+        "phishing_precision": 0.9995,
+        "phishing_recall": 0.9856,
+        "phishing_f1": 0.9925,
+        "roc_auc": 0.9953,
+        "pr_auc": 0.9967,
+        "confusion_matrix": {
+          "true_legitimate_tn": 26961,
+          "false_phishing_fp": 9,
+          "missed_phishing_fn": 290,
+          "caught_phishing_tp": 19814
+        }
+      },
+      "selection_score_val": 0.9908,
+      "selection_score_test": 0.9908
+    },
+    {
+      "model_name": "XGBoost",
+      "best_params": {
+        "n_estimators": 300,
+        "max_depth": 8,
+        "learning_rate": 0.08
+      },
+      "tuning_seconds": 4.45,
+      "validation_metrics": {
+        "accuracy": 0.9956,
+        "phishing_precision": 0.9989,
+        "phishing_recall": 0.9907,
+        "phishing_f1": 0.9948,
+        "roc_auc": 0.9974,
+        "pr_auc": 0.998,
+        "confusion_matrix": {
+          "true_legitimate_tn": 26949,
+          "false_phishing_fp": 21,
+          "missed_phishing_fn": 187,
+          "caught_phishing_tp": 19917
+        }
+      },
+      "test_metrics": {
+        "accuracy": 0.9958,
+        "phishing_precision": 0.9985,
+        "phishing_recall": 0.9916,
+        "phishing_f1": 0.9951,
+        "roc_auc": 0.9976,
+        "pr_auc": 0.9981,
+        "confusion_matrix": {
+          "true_legitimate_tn": 26940,
+          "false_phishing_fp": 30,
+          "missed_phishing_fn": 168,
+          "caught_phishing_tp": 19936
+        }
+      },
+      "selection_score_val": 0.994,
+      "selection_score_test": 0.9945
+    }
+  ]
+}

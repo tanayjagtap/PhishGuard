@@ -1,0 +1,262 @@
+{
+  "selected_model": "Random Forest",
+  "best_params": {
+    "n_estimators": 100,
+    "max_depth": 12,
+    "min_samples_leaf": 5
+  },
+  "trained_at_utc": "2026-12-09T15:35:54.175767+00:00",
+  "test_metrics": {
+    "accuracy": 0.9958,
+    "phishing_precision": 0.9986,
+    "phishing_recall": 0.9914,
+    "phishing_f1": 0.995,
+    "roc_auc": 0.9976,
+    "pr_auc": 0.9982,
+    "confusion_matrix": {
+      "true_legitimate_tn": 26942,
+      "false_phishing_fp": 28,
+      "missed_phishing_fn": 172,
+      "caught_phishing_tp": 19932
+    }
+  },
+  "all_models_test_summary": [
+    {
+      "model_name": "Logistic Regression",
+      "accuracy": 0.9938,
+      "phishing_precision": 0.999,
+      "phishing_recall": 0.9864,
+      "phishing_f1": 0.9927,
+      "roc_auc": 0.9954,
+      "pr_auc": 0.9968,
+      "confusion_matrix": {
+        "true_legitimate_tn": 26951,
+        "false_phishing_fp": 19,
+        "missed_phishing_fn": 274,
+        "caught_phishing_tp": 19830
+      }
+    },
+    {
+      "model_name": "Decision Tree",
+      "accuracy": 0.9955,
+      "phishing_precision": 0.9984,
+      "phishing_recall": 0.9911,
+      "phishing_f1": 0.9947,
+      "roc_auc": 0.9966,
+      "pr_auc": 0.9973,
+      "confusion_matrix": {
+        "true_legitimate_tn": 26938,
+        "false_phishing_fp": 32,
+        "missed_phishing_fn": 179,
+        "caught_phishing_tp": 19925
+      }
+    },
+    {
+      "model_name": "Random Forest",
+      "accuracy": 0.9958,
+      "phishing_precision": 0.9986,
+      "phishing_recall": 0.9914,
+      "phishing_f1": 0.995,
+      "roc_auc": 0.9976,
+      "pr_auc": 0.9982,
+      "confusion_matrix": {
+        "true_legitimate_tn": 26942,
+        "false_phishing_fp": 28,
+        "missed_phishing_fn": 172,
+        "caught_phishing_tp": 19932
+      }
+    },
+    {
+      "model_name": "Support Vector Machine",
+      "accuracy": 0.9936,
+      "phishing_precision": 0.9995,
+      "phishing_recall": 0.9856,
+      "phishing_f1": 0.9925,
+      "roc_auc": 0.9953,
+      "pr_auc": 0.9967,
+      "confusion_matrix": {
+        "true_legitimate_tn": 26961,
+        "false_phishing_fp": 9,
+        "missed_phishing_fn": 290,
+        "caught_phishing_tp": 19814
+      }
+    },
+    {
+      "model_name": "XGBoost",
+      "accuracy": 0.9958,
+      "phishing_precision": 0.9985,
+      "phishing_recall": 0.9916,
+      "phishing_f1": 0.9951,
+      "roc_auc": 0.9976,
+      "pr_auc": 0.9981,
+      "confusion_matrix": {
+        "true_legitimate_tn": 26940,
+        "false_phishing_fp": 30,
+        "missed_phishing_fn": 168,
+        "caught_phishing_tp": 19936
+      }
+    }
+  ],
+  "ranked_feature_importances": [
+    {
+      "feature": "is_https",
+      "importance": 0.378502,
+      "description": "1 if scheme is 'https', else 0 (treated as a weak signal, not proof of safety)."
+    },
+    {
+      "feature": "path_length",
+      "importance": 0.220673,
+      "description": "Character length of the URL path component."
+    },
+    {
+      "feature": "num_special_chars",
+      "importance": 0.079381,
+      "description": "Total count of non-alphanumeric characters in the URL."
+    },
+    {
+      "feature": "digit_ratio",
+      "importance": 0.064431,
+      "description": "Ratio of numeric digits to total URL length (num_digits / url_length)."
+    },
+    {
+      "feature": "num_digits",
+      "importance": 0.063019,
+      "description": "Total count of numeric digit characters (0-9) in the URL."
+    },
+    {
+      "feature": "url_length",
+      "importance": 0.045332,
+      "description": "Total character length of the normalized URL string."
+    },
+    {
+      "feature": "num_subdomains",
+      "importance": 0.029663,
+      "description": "Count of subdomain labels before the registered domain (via tldextract)."
+    },
+    {
+      "feature": "num_path_segments",
+      "importance": 0.027438,
+      "description": "Count of non-empty '/' segments in the URL path."
+    },
+    {
+      "feature": "domain_digit_ratio",
+      "importance": 0.024516,
+      "description": "Ratio of numeric digits inside the hostname to domain_length."
+    },
+    {
+      "feature": "num_hyphens",
+      "importance": 0.02137,
+      "description": "Total count of '-' characters in the URL."
+    },
+    {
+      "feature": "num_dots",
+      "importance": 0.014988,
+      "description": "Total count of '.' characters in the URL."
+    },
+    {
+      "feature": "domain_length",
+      "importance": 0.014914,
+      "description": "Character length of the hostname (excluding port and credentials)."
+    },
+    {
+      "feature": "special_char_ratio",
+      "importance": 0.009555,
+      "description": "Ratio of non-alphanumeric characters to total URL length."
+    },
+    {
+      "feature": "has_suspicious_words",
+      "importance": 0.002385,
+      "description": "1 if any phishing-associated keyword (login, verify, secure, etc.) appears in the URL, else 0."
+    },
+    {
+      "feature": "suspicious_word_count",
+      "importance": 0.002326,
+      "description": "Total distinct suspicious keywords matched in the URL."
+    },
+    {
+      "feature": "query_param_count",
+      "importance": 0.000706,
+      "description": "Number of key-value parameters parsed from the query string."
+    },
+    {
+      "feature": "num_underscores",
+      "importance": 0.000267,
+      "description": "Total count of '_' characters in the URL."
+    },
+    {
+      "feature": "query_length",
+      "importance": 0.000249,
+      "description": "Character length of the URL query string component."
+    },
+    {
+      "feature": "is_url_shortener",
+      "importance": 0.000193,
+      "description": "1 if registered domain matches a known URL shortening service, else 0."
+    },
+    {
+      "feature": "has_at_symbol",
+      "importance": 7e-05,
+      "description": "1 if '@' appears in the URL (credential/host-masking technique), else 0."
+    },
+    {
+      "feature": "has_punycode",
+      "importance": 2.2e-05,
+      "description": "1 if hostname contains 'xn--' (IDN homograph encoding indicator), else 0."
+    },
+    {
+      "feature": "has_ip_address",
+      "importance": 0.0,
+      "description": "1 if hostname is a literal IPv4 or IPv6 address instead of a domain name, else 0."
+    },
+    {
+      "feature": "has_suspicious_encoding",
+      "importance": 0.0,
+      "description": "1 if URL uses obfuscated percent-encoding (e.g., %40, %2e, %25, %00, >=3 encoded bytes, or encoding in hostname), else 0."
+    },
+    {
+      "feature": "has_unusual_port",
+      "importance": 0.0,
+      "description": "1 if an explicit port other than 80 or 443 is present, else 0."
+    }
+  ],
+  "shap_global_summary": {
+    "shap_available": true,
+    "sample_size": 300,
+    "mean_abs_shap": {
+      "is_https": 0.19268,
+      "path_length": 0.14098,
+      "num_special_chars": 0.04313,
+      "num_digits": 0.03474,
+      "digit_ratio": 0.03426,
+      "url_length": 0.02735,
+      "num_subdomains": 0.02406,
+      "num_path_segments": 0.0155,
+      "num_hyphens": 0.0132,
+      "domain_length": 0.01127,
+      "domain_digit_ratio": 0.01058,
+      "num_dots": 0.00956,
+      "special_char_ratio": 0.00554,
+      "has_suspicious_words": 0.00162,
+      "suspicious_word_count": 0.00159,
+      "query_param_count": 0.00057,
+      "query_length": 0.00041,
+      "num_underscores": 0.00017,
+      "is_url_shortener": 7e-05,
+      "has_at_symbol": 6e-05,
+      "has_punycode": 1e-05,
+      "has_suspicious_encoding": 0.0,
+      "has_unusual_port": 0.0,
+      "has_ip_address": 0.0
+    }
+  },
+  "charts": {
+    "model_comparison": "C:\\Users\\TANAY\\.gemini\\antigravity\\scratch\\phishguard\\reports\\figures\\04_model_comparison.png",
+    "confusion_matrix": "C:\\Users\\TANAY\\.gemini\\antigravity\\scratch\\phishguard\\reports\\figures\\05_confusion_matrix.png",
+    "feature_importance": "C:\\Users\\TANAY\\.gemini\\antigravity\\scratch\\phishguard\\reports\\figures\\06_feature_importance.png"
+  },
+  "error_analysis_notes": {
+    "false_positive_meaning": "A legitimate URL flagged as Phishing. Causes user friction or unnecessary blocking.",
+    "false_negative_meaning": "A phishing URL predicted as Legitimate. Carries high security risk (potential credential theft).",
+    "recall_precision_tradeoff": "PhishGuard prioritizes high Phishing Recall (99.14% on test) while maintaining high precision (99.86%), using transparent risk levels and feature explanations so users can inspect borderline alerts."
+  }
+}
