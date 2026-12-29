@@ -17,7 +17,7 @@
       </div>
       <h2 class="h6 fw-bold">Dataset &amp; Anti-Leakage Methodology</h2>
       <p class="small pg-muted mb-2">
-        Trained on the <strong>PhiUSIIL Phishing URL Dataset</strong> (UCI ML Repository ID 967; Prasad &amp; Chandra, 2023) containing <code>235,795</code> raw records (<code>235,370</code> after URL deduplication; <code>1 = Legitimate</code>, <code>0 = Phishing</code>).
+        Trained primarily on the <strong>PhiUSIIL Phishing URL Dataset</strong> (UCI ML Repository ID 967; Prasad &amp; Chandra, 2023) supplemented with domain-capped real-world benign URLs (<strong>ISCX-URL-2016</strong>) and verified phishing URLs (<strong>PhishTank</strong>) &mdash; totaling <code>255,771</code> deduplicated URLs across <code>227,866</code> unique domains.
       </p>
       <p class="small pg-muted mb-0">
         To eliminate data leakage and train-serve skew, <code>28</code> webpage/HTML-derived columns and <code>3</code> corpus-dependent reference columns (<code>URLSimilarityIndex</code>, <code>TLDLegitimateProb</code>, <code>URLCharProb</code>) were excluded. Models were evaluated using a domain-grouped stratified split (<code>60/20/20</code>) with zero domain overlap across splits.

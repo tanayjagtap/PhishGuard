@@ -21,6 +21,7 @@ import argparse
 import json
 from pathlib import Path
 import sys
+from urllib.parse import urlsplit
 
 import matplotlib
 matplotlib.use("Agg")  # Non-interactive backend for reliable script execution
@@ -32,9 +33,13 @@ import seaborn as sns
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 RAW_CSV_PATH = PROJECT_ROOT / "data" / "raw" / "PhiUSIIL_Phishing_URL_Dataset.csv"
+SUPP_BENIGN_PATH = PROJECT_ROOT / "data" / "raw" / "benign_urls.csv"
+SUPP_PHISH_PATH = PROJECT_ROOT / "data" / "raw" / "phishtank_urls.csv"
 PROCESSED_CSV_PATH = PROJECT_ROOT / "data" / "processed" / "phiusiil_cleaned_urls.csv"
 EDA_REPORT_PATH = PROJECT_ROOT / "reports" / "phase2_eda_summary.json"
 FIGURES_DIR = PROJECT_ROOT / "reports" / "figures"
+
+MAX_URLS_PER_SUPP_DOMAIN = 30
 
 TARGET_COLUMN = "label"
 
@@ -111,8 +116,55 @@ INTRINSIC_URL_COLS = [
 ]
 
 
-def clean_dataset(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
-    """Clean raw PhiUSIIL records and return (cleaned_urls_df, cleaning_audit)."""
+def _extract_domain_safe(url: str) -> str:
+    """Extract lowercase hostname from URL string for domain-grouped splitting."""
+    try:
+        candidate = url if "://" in url else f"http://{url}"
+        netloc = urlsplit(candidate).netloc
+        return netloc.rsplit("@", 1)[-1].split(":", 1)[0].lower()
+    except ValueError:
+        return ""
+
+
+def load_supplementary_urls(
+    benign_csv: Path = SUPP_BENIGN_PATH,
+    phish_csv: Path = SUPP_PHISH_PATH,
+    max_per_domain: int = MAX_URLS_PER_SUPP_DOMAIN,
+) -> tuple[pd.DataFrame, dict]:
+    """Load optional ISCX-URL-2016 benign and PhishTank phishing URLs with domain capping."""
+    frames: list[pd.DataFrame] = []
+    supp_stats = {"benign_added": 0, "phishtank_added": 0, "max_urls_per_domain": max_per_domain}
+
+    if benign_csv.is_file():
+        ben_df = pd.read_csv(benign_csv, header=None, names=["URL"])
+        ben_df["URL"] = ben_df["URL"].astype(str).str.strip()
+        ben_df = ben_df[ben_df["URL"] != ""].drop_duplicates(subset=["URL"]).copy()
+        ben_df["Domain"] = ben_df["URL"].apply(_extract_domain_safe)
+        ben_df = ben_df[ben_df["Domain"] != ""].groupby("Domain", group_keys=False).head(max_per_domain)
+        ben_df[TARGET_COLUMN] = 1
+        supp_stats["benign_added"] = int(len(ben_df))
+        frames.append(ben_df[["URL", "Domain", TARGET_COLUMN]])
+
+    if phish_csv.is_file():
+        pt_raw = pd.read_csv(phish_csv)
+        url_col = "url" if "url" in pt_raw.columns else pt_raw.columns[0]
+        pt_df = pd.DataFrame({"URL": pt_raw[url_col].astype(str).str.strip()})
+        pt_df = pt_df[pt_df["URL"] != ""].drop_duplicates(subset=["URL"]).copy()
+        pt_df["Domain"] = pt_df["URL"].apply(_extract_domain_safe)
+        pt_df = pt_df[pt_df["Domain"] != ""].groupby("Domain", group_keys=False).head(max_per_domain)
+        pt_df[TARGET_COLUMN] = 0
+        supp_stats["phishtank_added"] = int(len(pt_df))
+        frames.append(pt_df[["URL", "Domain", TARGET_COLUMN]])
+
+    if not frames:
+        return pd.DataFrame(columns=["URL", "Domain", TARGET_COLUMN]), supp_stats
+
+    combined_supp = pd.concat(frames, ignore_index=True)
+    return combined_supp, supp_stats
+
+
+def clean_dataset(df: pd.DataFrame, supp_df: pd.DataFrame | None = None) -> tuple[pd.DataFrame, dict]:
+    """Clean raw PhiUSIIL (+ optional supplementary URLs) and return (cleaned_urls_df, audit)."""
     initial_rows = len(df)
     working = df.copy()
 
@@ -123,6 +175,10 @@ def clean_dataset(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
 
     working["URL"] = working["URL"].astype(str).str.strip()
     working["Domain"] = working["Domain"].astype(str).str.strip()
+    working = working[["URL", "Domain", TARGET_COLUMN]].copy()
+
+    if supp_df is not None and not supp_df.empty:
+        working = pd.concat([working, supp_df[["URL", "Domain", TARGET_COLUMN]]], ignore_index=True)
 
     # Drop empty URLs if any exist
     empty_mask = working["URL"] == ""
@@ -142,11 +198,10 @@ def clean_dataset(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     working = working.drop_duplicates(subset=["URL"], keep="first").reset_index(drop=True)
     duplicate_urls_removed = int(before_dedup - len(working))
 
-    # Keep only URL, Domain (for Phase 4 group splitting), and label for Phase 3 extraction
     cleaned_urls_df = working[["URL", "Domain", TARGET_COLUMN]].copy()
 
     audit = {
-        "initial_rows": initial_rows,
+        "initial_phiusiil_rows": initial_rows,
         "dropped_filename_column": dropped_filename,
         "empty_urls_removed": empty_removed,
         "conflicting_label_rows_removed": conflicting_rows_removed,
@@ -349,8 +404,15 @@ def run_phase2(raw_csv: Path, output_csv: Path, report_path: Path, figures_dir: 
     print(f"Loading raw dataset: {raw_csv}")
     df_raw = pd.read_csv(raw_csv)
 
-    print("Cleaning dataset (deduplicating URLs, checking label conflicts)...")
-    cleaned_df, audit = clean_dataset(df_raw)
+    supp_df, supp_stats = load_supplementary_urls()
+    print(
+        f"Loaded supplementary corpora -> ISCX Benign: {supp_stats['benign_added']:,} | "
+        f"PhishTank: {supp_stats['phishtank_added']:,} (capped at {supp_stats['max_urls_per_domain']}/domain)"
+    )
+
+    print("Cleaning combined dataset (deduplicating URLs, checking label conflicts)...")
+    cleaned_df, audit = clean_dataset(df_raw, supp_df=supp_df)
+    audit["supplementary_corpora"] = supp_stats
 
     output_csv.parent.mkdir(parents=True, exist_ok=True)
     cleaned_df.to_csv(output_csv, index=False)
@@ -365,7 +427,9 @@ def run_phase2(raw_csv: Path, output_csv: Path, report_path: Path, figures_dir: 
     print(f"Saved Phase 2 EDA summary to: {report_path}")
 
     print("\n=== Phase 2 Summary ===")
-    print(f"Initial rows: {audit['initial_rows']:,}")
+    print(f"Initial PhiUSIIL rows: {audit['initial_phiusiil_rows']:,}")
+    print(f"Supplementary benign rows added: {supp_stats['benign_added']:,}")
+    print(f"Supplementary PhishTank rows added: {supp_stats['phishtank_added']:,}")
     print(f"Duplicate URLs removed: {audit['duplicate_urls_removed']:,}")
     print(f"Conflicting-label URL rows removed: {audit['conflicting_label_rows_removed']:,}")
     print(f"Final unique URLs: {audit['final_rows']:,}")

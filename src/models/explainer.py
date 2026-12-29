@@ -72,7 +72,10 @@ class PhishGuardExplainer:
             return None
 
         try:
-            shap_values = self.tree_explainer.shap_values(feature_df)
+            try:
+                shap_values = self.tree_explainer.shap_values(feature_df, check_additivity=False)
+            except TypeError:
+                shap_values = self.tree_explainer.shap_values(feature_df)
             if isinstance(shap_values, list):
                 arr = np.asarray(shap_values[self.phishing_class_idx], dtype=float)[0]
             else:

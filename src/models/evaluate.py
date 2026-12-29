@@ -141,7 +141,7 @@ def plot_feature_importance(global_importances: dict[str, float], model_name: st
 def compute_global_shap_summary(
     explainer: PhishGuardExplainer,
     test_df: pd.DataFrame,
-    sample_size: int = 300,
+    sample_size: int = 100,
 ) -> dict:
     """Compute mean |SHAP| impact toward Phishing on a stratified test sample."""
     if not explainer.shap_enabled or explainer.tree_explainer is None:
@@ -158,7 +158,12 @@ def compute_global_shap_summary(
     X_sample = sample_df[explainer.feature_names]
 
     try:
-        shap_vals = explainer.tree_explainer.shap_values(X_sample)
+        try:
+            shap_vals = explainer.tree_explainer.shap_values(
+                X_sample, check_additivity=False, approximate=True
+            )
+        except TypeError:
+            shap_vals = explainer.tree_explainer.shap_values(X_sample)
         if isinstance(shap_vals, list):
             arr = np.asarray(shap_vals[explainer.phishing_class_idx], dtype=float)
         else:
@@ -211,7 +216,7 @@ def run_phase5(
     fi_chart = plot_feature_importance(explainer.global_importances, selected_name, figures_dir)
 
     print("Computing SHAP global feature attribution summary on stratified test sample...")
-    shap_summary = compute_global_shap_summary(explainer, test_df, sample_size=300)
+    shap_summary = compute_global_shap_summary(explainer, test_df, sample_size=100)
 
     ranked_importances = [
         {

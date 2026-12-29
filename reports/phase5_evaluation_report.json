@@ -1,221 +1,221 @@
 {
   "selected_model": "Random Forest",
   "best_params": {
-    "n_estimators": 200,
-    "max_depth": null,
+    "n_estimators": 150,
+    "max_depth": 18,
     "min_samples_leaf": 2
   },
-  "trained_at_utc": "2026-12-09T18:17:08.863370+00:00",
+  "trained_at_utc": "2026-12-29T12:53:08.850034+00:00",
   "test_metrics": {
-    "accuracy": 0.9398,
-    "phishing_precision": 0.9701,
-    "phishing_recall": 0.8862,
-    "phishing_f1": 0.9263,
+    "accuracy": 0.9331,
+    "phishing_precision": 0.9635,
+    "phishing_recall": 0.8843,
+    "phishing_f1": 0.9222,
     "roc_auc": 0.9547,
-    "pr_auc": 0.9521,
+    "pr_auc": 0.9529,
     "confusion_matrix": {
-      "true_legitimate_tn": 26421,
-      "false_phishing_fp": 549,
-      "missed_phishing_fn": 2287,
-      "caught_phishing_tp": 17817
+      "true_legitimate_tn": 27458,
+      "false_phishing_fp": 769,
+      "missed_phishing_fn": 2652,
+      "caught_phishing_tp": 20276
     }
   },
   "all_models_test_summary": [
     {
       "model_name": "Logistic Regression",
-      "accuracy": 0.9343,
-      "phishing_precision": 0.9691,
-      "phishing_recall": 0.874,
-      "phishing_f1": 0.9191,
-      "roc_auc": 0.9514,
-      "pr_auc": 0.9492,
+      "accuracy": 0.895,
+      "phishing_precision": 0.9276,
+      "phishing_recall": 0.8306,
+      "phishing_f1": 0.8765,
+      "roc_auc": 0.8856,
+      "pr_auc": 0.8971,
       "confusion_matrix": {
-        "true_legitimate_tn": 26410,
-        "false_phishing_fp": 560,
-        "missed_phishing_fn": 2534,
-        "caught_phishing_tp": 17570
+        "true_legitimate_tn": 26741,
+        "false_phishing_fp": 1486,
+        "missed_phishing_fn": 3883,
+        "caught_phishing_tp": 19045
       }
     },
     {
       "model_name": "Decision Tree",
-      "accuracy": 0.9394,
-      "phishing_precision": 0.9699,
-      "phishing_recall": 0.8855,
-      "phishing_f1": 0.9258,
-      "roc_auc": 0.9543,
-      "pr_auc": 0.951,
+      "accuracy": 0.9323,
+      "phishing_precision": 0.9638,
+      "phishing_recall": 0.8822,
+      "phishing_f1": 0.9212,
+      "roc_auc": 0.9538,
+      "pr_auc": 0.9498,
       "confusion_matrix": {
-        "true_legitimate_tn": 26417,
-        "false_phishing_fp": 553,
-        "missed_phishing_fn": 2302,
-        "caught_phishing_tp": 17802
+        "true_legitimate_tn": 27467,
+        "false_phishing_fp": 760,
+        "missed_phishing_fn": 2702,
+        "caught_phishing_tp": 20226
       }
     },
     {
       "model_name": "Random Forest",
-      "accuracy": 0.9398,
-      "phishing_precision": 0.9701,
-      "phishing_recall": 0.8862,
-      "phishing_f1": 0.9263,
+      "accuracy": 0.9331,
+      "phishing_precision": 0.9635,
+      "phishing_recall": 0.8843,
+      "phishing_f1": 0.9222,
       "roc_auc": 0.9547,
-      "pr_auc": 0.9521,
+      "pr_auc": 0.9529,
       "confusion_matrix": {
-        "true_legitimate_tn": 26421,
-        "false_phishing_fp": 549,
-        "missed_phishing_fn": 2287,
-        "caught_phishing_tp": 17817
+        "true_legitimate_tn": 27458,
+        "false_phishing_fp": 769,
+        "missed_phishing_fn": 2652,
+        "caught_phishing_tp": 20276
       }
     },
     {
       "model_name": "Support Vector Machine",
-      "accuracy": 0.9337,
-      "phishing_precision": 0.97,
-      "phishing_recall": 0.8719,
-      "phishing_f1": 0.9183,
-      "roc_auc": 0.9512,
-      "pr_auc": 0.949,
+      "accuracy": 0.8845,
+      "phishing_precision": 0.9257,
+      "phishing_recall": 0.8071,
+      "phishing_f1": 0.8624,
+      "roc_auc": 0.8849,
+      "pr_auc": 0.8631,
       "confusion_matrix": {
-        "true_legitimate_tn": 26427,
-        "false_phishing_fp": 543,
-        "missed_phishing_fn": 2576,
-        "caught_phishing_tp": 17528
+        "true_legitimate_tn": 26742,
+        "false_phishing_fp": 1485,
+        "missed_phishing_fn": 4422,
+        "caught_phishing_tp": 18506
       }
     },
     {
       "model_name": "XGBoost",
-      "accuracy": 0.9393,
-      "phishing_precision": 0.9705,
-      "phishing_recall": 0.8846,
-      "phishing_f1": 0.9256,
-      "roc_auc": 0.9546,
-      "pr_auc": 0.952,
+      "accuracy": 0.9328,
+      "phishing_precision": 0.9633,
+      "phishing_recall": 0.8838,
+      "phishing_f1": 0.9218,
+      "roc_auc": 0.9551,
+      "pr_auc": 0.9542,
       "confusion_matrix": {
-        "true_legitimate_tn": 26430,
-        "false_phishing_fp": 540,
-        "missed_phishing_fn": 2319,
-        "caught_phishing_tp": 17785
+        "true_legitimate_tn": 27455,
+        "false_phishing_fp": 772,
+        "missed_phishing_fn": 2665,
+        "caught_phishing_tp": 20263
       }
     }
   ],
   "ranked_feature_importances": [
     {
       "feature": "is_https",
-      "importance": 0.491078,
+      "importance": 0.437965,
       "description": "1 if scheme is 'https', else 0 (treated as a weak signal, not proof of safety)."
     },
     {
-      "feature": "domain_digit_ratio",
-      "importance": 0.095428,
-      "description": "Ratio of numeric digits inside the canonical hostname to canonical domain length."
-    },
-    {
-      "feature": "domain_digits",
-      "importance": 0.092545,
-      "description": "Total numeric digits inside the hostname (e.g., paypal-8492.com)."
-    },
-    {
-      "feature": "has_high_digit_count",
-      "importance": 0.089336,
-      "description": "1 if URL contains 4 or more digits (ignoring normal /v2/ or /3/ path segments), else 0."
-    },
-    {
       "feature": "num_hyphens",
-      "importance": 0.07352,
+      "importance": 0.100118,
       "description": "Total count of '-' characters in the URL (excluding trivial leading 'www.')."
     },
     {
+      "feature": "domain_digits",
+      "importance": 0.086024,
+      "description": "Total numeric digits inside the hostname (e.g., paypal-8492.com)."
+    },
+    {
+      "feature": "domain_digit_ratio",
+      "importance": 0.083011,
+      "description": "Ratio of numeric digits inside the canonical hostname to canonical domain length."
+    },
+    {
+      "feature": "has_high_digit_count",
+      "importance": 0.076654,
+      "description": "1 if URL contains 4 or more digits (ignoring normal /v2/ or /3/ path segments), else 0."
+    },
+    {
       "feature": "has_high_digit_ratio",
-      "importance": 0.048106,
+      "importance": 0.067661,
       "description": "1 if digit_ratio >= 0.08, else 0."
     },
     {
-      "feature": "excess_subdomains",
-      "importance": 0.021222,
-      "description": "Number of non-'www' subdomains minus 1 (floored at 0) so standard 1-subdomain hosts like docs.* or en.* are not penalized."
-    },
-    {
       "feature": "is_long_url",
-      "importance": 0.020777,
+      "importance": 0.035283,
       "description": "1 if canonical URL length exceeds 75 characters, else 0."
     },
     {
-      "feature": "has_many_subdomains",
-      "importance": 0.018061,
-      "description": "1 if 2 or more non-'www' subdomains exist (e.g. login.verify.brand.evil.com), else 0."
-    },
-    {
       "feature": "suspicious_word_count",
-      "importance": 0.012647,
+      "importance": 0.022597,
       "description": "Total distinct suspicious keywords matched in the URL."
     },
     {
+      "feature": "has_many_subdomains",
+      "importance": 0.020024,
+      "description": "1 if 2 or more non-'www' subdomains exist (e.g. login.verify.brand.evil.com), else 0."
+    },
+    {
       "feature": "has_suspicious_words",
-      "importance": 0.012105,
+      "importance": 0.018121,
       "description": "1 if any phishing-associated keyword (login, verify, secure, etc.) appears in the URL, else 0."
     },
     {
+      "feature": "excess_subdomains",
+      "importance": 0.015383,
+      "description": "Number of non-'www' subdomains minus 1 (floored at 0) so standard 1-subdomain hosts like docs.* or en.* are not penalized."
+    },
+    {
+      "feature": "num_underscores",
+      "importance": 0.010816,
+      "description": "Total count of '_' characters in the URL."
+    },
+    {
       "feature": "is_url_shortener",
-      "importance": 0.008844,
+      "importance": 0.00964,
       "description": "1 if registered domain matches a known URL shortener service, else 0."
     },
     {
       "feature": "has_at_symbol",
-      "importance": 0.008246,
+      "importance": 0.009249,
       "description": "1 if '@' appears in the URL (credential/host-masking technique), else 0."
     },
     {
-      "feature": "num_underscores",
-      "importance": 0.005858,
-      "description": "Total count of '_' characters in the URL."
+      "feature": "has_suspicious_encoding",
+      "importance": 0.003652,
+      "description": "1 if URL uses obfuscated percent-encoding (e.g., %40, %2e, %25, %00, >=3 encoded bytes, or encoding in hostname), else 0."
     },
     {
       "feature": "has_high_special_char_ratio",
-      "importance": 0.002133,
+      "importance": 0.003641,
       "description": "1 if special_char_ratio >= 0.25 (after ignoring trivial 'www.'), else 0."
     },
     {
       "feature": "has_punycode",
-      "importance": 7.3e-05,
+      "importance": 8.8e-05,
       "description": "1 if hostname contains 'xn--' (IDN homograph encoding indicator), else 0."
     },
     {
-      "feature": "has_suspicious_encoding",
-      "importance": 2e-05,
-      "description": "1 if URL uses obfuscated percent-encoding (e.g., %40, %2e, %25, %00, >=3 encoded bytes, or encoding in hostname), else 0."
-    },
-    {
       "feature": "has_ip_address",
-      "importance": 0.0,
+      "importance": 7.1e-05,
       "description": "1 if hostname is a literal IPv4 or IPv6 address instead of a domain name, else 0."
     },
     {
       "feature": "has_unusual_port",
-      "importance": 0.0,
+      "importance": 1e-06,
       "description": "1 if an explicit port other than 80 or 443 is present, else 0."
     }
   ],
   "shap_global_summary": {
     "shap_available": true,
-    "sample_size": 300,
+    "sample_size": 100,
     "mean_abs_shap": {
-      "is_https": 0.22865,
-      "num_hyphens": 0.06075,
-      "has_high_digit_count": 0.06048,
-      "domain_digits": 0.04821,
-      "has_high_digit_ratio": 0.03938,
-      "domain_digit_ratio": 0.03339,
-      "is_long_url": 0.01351,
-      "excess_subdomains": 0.01024,
-      "has_many_subdomains": 0.00931,
-      "suspicious_word_count": 0.00753,
-      "has_suspicious_words": 0.00725,
-      "has_at_symbol": 0.00463,
-      "has_high_special_char_ratio": 0.0043,
-      "num_underscores": 0.00249,
-      "is_url_shortener": 0.00193,
+      "is_https": 0.238,
+      "num_hyphens": 0.07598,
+      "domain_digits": 0.05372,
+      "domain_digit_ratio": 0.04847,
+      "has_high_digit_count": 0.04047,
+      "has_high_digit_ratio": 0.04036,
+      "is_long_url": 0.02033,
+      "has_many_subdomains": 0.01365,
+      "suspicious_word_count": 0.01201,
+      "excess_subdomains": 0.01052,
+      "has_suspicious_words": 0.01047,
+      "has_at_symbol": 0.00533,
+      "has_high_special_char_ratio": 0.00347,
+      "num_underscores": 0.00266,
+      "is_url_shortener": 0.00207,
+      "has_suspicious_encoding": 0.00127,
+      "has_ip_address": 3e-05,
       "has_punycode": 3e-05,
-      "has_suspicious_encoding": 2e-05,
-      "has_ip_address": 0.0,
       "has_unusual_port": 0.0
     }
   },
@@ -227,6 +227,6 @@
   "error_analysis_notes": {
     "false_positive_meaning": "A legitimate URL flagged as Phishing. Causes user friction or unnecessary blocking.",
     "false_negative_meaning": "A phishing URL predicted as Legitimate. Carries high security risk (potential credential theft).",
-    "recall_precision_tradeoff": "PhishGuard prioritizes high Phishing Recall (88.62% on test) while maintaining high precision (97.01%), using transparent risk levels and feature explanations so users can inspect borderline alerts."
+    "recall_precision_tradeoff": "PhishGuard prioritizes high Phishing Recall (88.43% on test) while maintaining high precision (96.35%), using transparent risk levels and feature explanations so users can inspect borderline alerts."
   }
 }

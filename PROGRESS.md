@@ -74,4 +74,8 @@ This file records verified checkpoints for every completed phase so you can revi
 - Upgraded `src/features/url_extractor.py` with `www.` canonicalization and `MODEL_FEATURE_NAMES` (19 de-biased ML features while keeping all 24 descriptive `FEATURE_NAMES` for inspection).
 - Retrained all 5 models (`src/models/train.py`) and regenerated evaluation reports/charts (`src/models/evaluate.py`).
 - Selected **Random Forest** (`Accuracy=0.9398`, `Phishing Precision=0.9701`, `Phishing Recall=0.8862`, `F1=0.9263`, `ROC-AUC=0.9547`, `PR-AUC=0.9521`) — generalizing cleanly to real-world URLs without any hardcoded allowlists.
-- Verified with `pytest -v`: **32 passed in 16.18s**.
+## Checkpoint 7 — Multi-Corpus Retraining (PhiUSIIL + ISCX-URL-2016 + PhishTank)
+- Updated `src/data/preprocess.py` to merge domain-capped (`<= 30`/domain) ISCX-URL-2016 benign URLs (`6,284`) and PhishTank phishing URLs (`14,170`) with PhiUSIIL (`235,795`) -> `255,771` deduplicated URLs across `227,866` unique domains.
+- Retrained all 5 models with `StratifiedGroupKFold` (`153,462` train / `51,154` val / `51,155` test, zero domain overlap).
+- Selected **Random Forest** (`n_estimators=150, max_depth=18, min_samples_leaf=2`; `Accuracy=0.9331`, `Phishing Precision=0.9635`, `Phishing Recall=0.8843`, `F1=0.9222`, `ROC-AUC=0.9547`, `PR-AUC=0.9529`; model artifact `11.47 MB`).
+- Optimized SHAP `TreeExplainer` evaluation speed (`check_additivity=False`).

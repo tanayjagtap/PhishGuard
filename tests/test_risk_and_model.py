@@ -71,6 +71,12 @@ def test_model_loading_and_predictions():
     indicator_codes = {item["code"] for item in suspicious_res["suspicious_indicators"]}
     assert {"has_ip_address", "has_unusual_port", "has_suspicious_words"}.issubset(indicator_codes)
 
+    cloud_phish = predictor.predict_url(
+        "https://firebasestorage.googleapis.com/v0/b/secure-login-update/o/verify.html"
+    )
+    assert cloud_phish["prediction"] == "Phishing"
+    assert cloud_phish["risk_score"] >= 50
+
 
 def test_predictor_rejects_invalid_url():
     predictor = PhishGuardPredictor(model_path=MODEL_PATH)

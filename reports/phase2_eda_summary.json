@@ -4,22 +4,27 @@
     "columns": 55
   },
   "cleaning_audit": {
-    "initial_rows": 235795,
+    "initial_phiusiil_rows": 235795,
     "dropped_filename_column": false,
     "empty_urls_removed": 0,
     "conflicting_label_rows_removed": 0,
-    "duplicate_urls_removed": 425,
-    "final_rows": 235370,
-    "unique_domains_after_cleaning": 220086
+    "duplicate_urls_removed": 478,
+    "final_rows": 255771,
+    "unique_domains_after_cleaning": 227866,
+    "supplementary_corpora": {
+      "benign_added": 6284,
+      "phishtank_added": 14170,
+      "max_urls_per_domain": 30
+    }
   },
   "cleaned_target_distribution": {
     "0": {
-      "count": 100520,
-      "percentage": 42.71
+      "count": 114637,
+      "percentage": 44.82
     },
     "1": {
-      "count": 134850,
-      "percentage": 57.29
+      "count": 141134,
+      "percentage": 55.18
     }
   },
   "feature_categorization": {

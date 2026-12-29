@@ -44,14 +44,14 @@ PhishGuard addresses this by:
 
 ## Dataset Source & Anti-Leakage Methodology
 
-* **Dataset:** [PhiUSIIL Phishing URL Dataset — UCI Machine Learning Repository (ID 967)](https://archive.ics.uci.edu/dataset/967/phiusil-phishing-url-dataset)
+* **Primary Dataset:** [PhiUSIIL Phishing URL Dataset — UCI Machine Learning Repository (ID 967)](https://archive.ics.uci.edu/dataset/967/phiusil-phishing-url-dataset) (`235,795` raw rows; `1 = Legitimate`, `0 = Phishing`).
   * *Citation:* Prasad, A., & Chandra, S. (2023). *PhiUSIIL: A diverse security profile empowered phishing URL detection framework based on similarity index and incremental learning.* Computers & Security.
-* **Raw Size & Labels:** `235,795` rows × `55` columns (`0` missing values); `label = 1` (**Legitimate**, `57.19%`), `label = 0` (**Phishing**, `42.81%`).
+* **Supplementary Real-World URL Corpora:** Domain-capped (`<= 30`/domain) benign deep URLs from **UNB ISCX-URL-2016** (`6,284` rows) and verified phishing URLs from **PhishTank** (`14,170` rows), eliminating homepage-only bias.
 * **Preprocessing & Leakage Prevention (`src/data/preprocess.py`):**
-  * Removed `425` duplicate URL strings (`235,370` unique URLs across `220,086` unique domains).
+  * Removed `478` duplicate URL strings across the combined corpus (`255,771` unique URLs across `227,866` unique domains).
   * Excluded `28` webpage/HTML-derived columns (unavailable offline without fetching the site).
   * Excluded `3` corpus-dependent reference columns (`URLSimilarityIndex`, `TLDLegitimateProb`, `URLCharProb`) to prevent train-serve skew.
-  * Used `StratifiedGroupKFold` grouped by `Domain` (`60%` Train `141,222` / `20%` Val `47,074` / `20%` Test `47,074`) with **zero domain overlap** across splits.
+  * Used `StratifiedGroupKFold` grouped by `Domain` (`60%` Train `153,462` / `20%` Val `51,154` / `20%` Test `51,155`) with **zero domain overlap** across splits.
 
 ---
 
@@ -63,7 +63,7 @@ phishguard/
 │   ├── raw/                     # PhiUSIIL CSV (git-ignored)
 │   └── processed/               # Cleaned URLs & 24-feature matrix (git-ignored)
 ├── models/
-│   └── phishguard_pipeline.joblib  # Selected de-biased Random Forest pipeline (8.0 MB)
+│   └── phishguard_pipeline.joblib  # Selected Random Forest pipeline (11.47 MB)
 ├── notebooks/
 │   └── 01_eda_and_preprocessing.ipynb
 ├── reports/
@@ -86,17 +86,17 @@ phishguard/
 
 ---
 
-## Model Evaluation Results (Unseen-Domain Test Set: `47,074` URLs)
+## Model Evaluation Results (Unseen-Domain Test Set: `51,155` URLs)
 
 Models are trained on **19 de-biased URL features** (canonicalizing trivial `www.` prefixes and removing homepage-path collection shortcuts) and evaluated treating **Phishing (`label = 0`)** as the positive threat class:
 
 | Model | Accuracy | Phishing Precision | Phishing Recall | Phishing F1 | ROC-AUC | PR-AUC |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Random Forest (Selected)** | **0.9398** | **0.9701** | **0.8862** | **0.9263** | **0.9547** | **0.9521** |
-| Decision Tree | 0.9394 | 0.9699 | 0.8855 | 0.9258 | 0.9543 | 0.9510 |
-| XGBoost | 0.9393 | 0.9705 | 0.8846 | 0.9256 | 0.9546 | 0.9520 |
-| Logistic Regression | 0.9343 | 0.9691 | 0.8740 | 0.9191 | 0.9514 | 0.9492 |
-| Support Vector Machine (`LinearSVC` + Calibration) | 0.9337 | 0.9700 | 0.8719 | 0.9183 | 0.9512 | 0.9490 |
+| **Random Forest (Selected)** | **0.9331** | **0.9635** | **0.8843** | **0.9222** | **0.9547** | **0.9529** |
+| XGBoost | 0.9328 | 0.9633 | 0.8838 | 0.9218 | 0.9551 | 0.9542 |
+| Decision Tree | 0.9323 | 0.9638 | 0.8822 | 0.9212 | 0.9538 | 0.9498 |
+| Logistic Regression | 0.8950 | 0.9276 | 0.8306 | 0.8765 | 0.8856 | 0.8971 |
+| Support Vector Machine (`LinearSVC` + Calibration) | 0.8845 | 0.9257 | 0.8071 | 0.8624 | 0.8849 | 0.8631 |
 
 ### Transparent Risk Score (`0–100`) Formula
 $$\text{Risk Score} = \min\bigl(100,\; \text{round}(\text{ML Phishing Score} \times 75 + \min(25, \text{Signal Bonus}))\bigr)$$
