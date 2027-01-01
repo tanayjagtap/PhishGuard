@@ -1,12 +1,12 @@
-# Core Data & Machine Learning
-numpy>=1.26.0
-pandas>=2.2.0
-scikit-learn>=1.5.0
-joblib>=1.4.0
+# Core Data & Machine Learning (pinned to match saved .joblib artifact)
+numpy==2.5.5
+pandas==3.1.2
+scikit-learn==1.9.1
+joblib==1.6.0
 
 # Optional / Gradient Boosting & Explainability
-xgboost>=2.1.0
-shap>=0.46.0
+xgboost==3.4.1
+shap==0.54.1
 
 # Dataset Retrieval (UCI ML Repository)
 ucimlrepo>=0.0.7
