@@ -9,12 +9,6 @@
       <p class="pg-muted mb-3">
         PhishGuard is an offline-first machine learning web application designed to detect phishing URLs, score structural URL risk transparently, and explain suspicious characteristics without ever fetching untrusted external webpages.
       </p>
-      <h2 class="h6 fw-bold">Technology Stack</h2>
-      <div class="d-flex flex-wrap gap-2 mb-3">
-        {% for tech in ['Python', 'Pandas', 'NumPy', 'Scikit-learn', 'XGBoost', 'SHAP', 'Joblib', 'tldextract', 'Flask', 'SQLite', 'Bootstrap 5', 'Chart.js'] %}
-          <span class="badge text-bg-secondary px-3 py-2">{{ tech }}</span>
-        {% endfor %}
-      </div>
       <h2 class="h6 fw-bold">Dataset &amp; Anti-Leakage Methodology</h2>
       <p class="small pg-muted mb-2">
         Trained primarily on the <strong>PhiUSIIL Phishing URL Dataset</strong> (UCI ML Repository ID 967; Prasad &amp; Chandra, 2023) supplemented with domain-capped real-world benign URLs (<strong>ISCX-URL-2016</strong>) and verified phishing URLs (<strong>PhishTank</strong>) &mdash; totaling <code>255,771</code> deduplicated URLs across <code>227,866</code> unique domains.

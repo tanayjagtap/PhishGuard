@@ -20,8 +20,12 @@ def test_all_pages_render_and_api_health(client):
     assert client.get("/").status_code == 200
     assert client.get("/dashboard").status_code == 200
     assert client.get("/history").status_code == 200
-    assert client.get("/model-performance").status_code == 200
     assert client.get("/about").status_code == 200
+    assert client.get("/model-performance").status_code == 404
+
+    about_html = client.get("/about").data
+    assert b"Technology Stack" not in about_html
+    assert b"Model Performance" not in client.get("/").data
 
     health = client.get("/api/health")
     assert health.status_code == 200

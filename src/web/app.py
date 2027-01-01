@@ -10,7 +10,6 @@ Security Controls:
 
 from __future__ import annotations
 
-import json
 import os
 from pathlib import Path
 
@@ -31,15 +30,6 @@ def _resolve_path(env_val: str | None, default_rel: str) -> Path:
     return candidate if candidate.is_absolute() else PROJECT_ROOT / candidate
 
 
-def _load_evaluation_report(report_path: Path) -> dict | None:
-    if not report_path.is_file():
-        return None
-    try:
-        return json.loads(report_path.read_text(encoding="utf-8"))
-    except Exception:
-        return None
-
-
 def create_app(test_config: dict | None = None) -> Flask:
     """Create and configure the PhishGuard Flask application."""
     load_dotenv(PROJECT_ROOT / ".env")
@@ -56,9 +46,6 @@ def create_app(test_config: dict | None = None) -> Flask:
     )
     app.config["DATABASE_PATH"] = _resolve_path(
         os.environ.get("DATABASE_PATH"), "instance/phishguard.db"
-    )
-    app.config["EVAL_REPORT_PATH"] = _resolve_path(
-        os.environ.get("EVAL_REPORT_PATH"), "reports/phase5_evaluation_report.json"
     )
     app.config["MAX_URL_LENGTH"] = int(os.environ.get("MAX_URL_LENGTH", "2048"))
     app.config["TESTING"] = False
@@ -144,15 +131,6 @@ def create_app(test_config: dict | None = None) -> Flask:
     def clear_history_form():
         db_repo.clear_history()
         return redirect(url_for("history"))
-
-    @app.get("/model-performance")
-    def model_performance():
-        report = _load_evaluation_report(Path(app.config["EVAL_REPORT_PATH"]))
-        return render_template(
-            "model_performance.html",
-            report=report,
-            active_page="performance",
-        )
 
     @app.get("/about")
     def about():

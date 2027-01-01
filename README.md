@@ -26,7 +26,6 @@ PhishGuard addresses this by:
 * **Explainable Scan Results (`/scan`):** Displays prediction, model confidence, `0–100` risk score (`Low`, `Medium`, `High`, `Critical`), suspicious indicator cards, and per-URL SHAP feature attributions.
 * **Security Operations Dashboard (`/dashboard`):** Live KPI cards, Risk Distribution doughnut chart, Daily Scan Activity chart, and recent detections.
 * **Persistent Scan History (`/history`):** Parameterized SQLite storage with URL search, prediction/risk filters, single-row deletion, and clear-all support.
-* **Model Evaluation Page (`/model-performance`):** Interactive 5-model comparison charts, confusion matrix, and top feature importances loaded from `reports/phase5_evaluation_report.json`.
 * **JSON REST API:** `/api/predict`, `/api/history`, `/api/stats`, and `/api/health`.
 
 ---
